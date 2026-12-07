@@ -1076,7 +1076,7 @@
         function aggregateSportStats() {
             const aggregate=new Map();
             (db.fixtures||[]).forEach(f=>Object.values(f.sportState?.playerStats||{}).forEach(p=>{
-                const row=aggregate.get(p.key)||{...p};
+                const row=aggregate.get(p.key)||{key:p.key,name:p.name,teamName:p.teamName,teamId:p.teamId};
                 Object.keys(p).forEach(k=>{if(!['key','name','teamName','teamId'].includes(k))row[k]=(row[k]||0)+(p[k]||0);});
                 aggregate.set(p.key,row);
             }));
