@@ -16,7 +16,7 @@ A single-page, Firebase-backed tournament manager with separate modes for footba
 - **Badminton:** singles or doubles, best of 3 or 5 games, rally scoring to 21, win by 2 (30 point cap), and serving-side display.
 - **Tennis:** singles or doubles, best of 3 or 5 sets, advantage scoring, and a 7-point tiebreak at 6–6 (win by 2).
 - **Basketball:** 3x3 or 5x5, 2 halves or 4 quarters, adjustable period length, team fouls, and +1/+2/+3 scoring.
-- **Cricket:** 5 to 11 players, configurable overs per innings (1–50), run buttons from 0 to 6, wide, no-ball, wicket, strike rotation, over tracking, next-batter selection, and a required new-bowler selection after each over. Add at least two players to each team to score.
+- **Cricket:** 5 to 11 players, configurable overs per innings (1–50), run buttons from 0 to 6, wide, no-ball, wicket, strike rotation, over tracking, next-batter selection, and a required new-bowler selection after each over. Match scorecards track batter runs, balls, boundaries, bowler overs, runs and wickets, and extras. The tournament **Stats & Awards** tab ranks top run scorers and wicket takers. In **Teams & Players**, admins can edit each roster; those names appear in the live scoring controls. Add at least two players to each team to score.
 
 ## GitHub Pages deployment
 

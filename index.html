@@ -74,7 +74,7 @@
                 <button onclick="switchTab('teams')" id="nav-teams" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1.5"></i> Teams & Players</button>
                 <button onclick="switchTab('fixtures')" id="nav-fixtures" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-calendar-days mr-1.5"></i> Fixtures & Matches</button>
                 <button onclick="switchTab('standings')" id="nav-standings" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-trophy mr-1.5"></i> Standings</button>
-                <button onclick="switchTab('stats')" id="nav-stats" class="football-only tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-chart-bar mr-1.5"></i> Stats & Awards</button>
+                <button onclick="switchTab('stats')" id="nav-stats" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-chart-bar mr-1.5"></i> Stats & Awards</button>
             </div>
         </nav>
     </header>
@@ -156,7 +156,7 @@
                         <div class="text-emerald-400 font-bold mb-1">Live Standings &rarr;</div>
                         <div class="text-xs text-slate-400">Points, goal difference, and rankings.</div>
                     </button>
-                    <button id="viewerStatsLink" onclick="switchTab('stats')" class="football-only p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
+                    <button id="viewerStatsLink" onclick="switchTab('stats')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
                         <div class="text-amber-400 font-bold mb-1">Player Stats &rarr;</div>
                         <div class="text-xs text-slate-400">Top scorers and goalkeeper saves.</div>
                     </button>
@@ -371,6 +371,24 @@
     </div>
 
     <!-- Live Match Center Modal -->
+        <div id="modalCricketScorecard" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-3xl w-full p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                <button onclick="closeModal('modalCricketScorecard')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
+                <h2 id="cricketScorecardTitle" class="text-lg font-black text-white pr-10">Cricket Scorecard</h2>
+                <div id="cricketScorecardContent" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <div id="modalEditPlayers" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
+                <button onclick="closeModal('modalEditPlayers')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
+                <h2 id="editPlayersTitle" class="text-lg font-black text-white pr-10">Edit players</h2>
+                <p class="text-xs text-slate-400">Enter one player per line. These names will appear in the cricket batting and bowling controls.</p>
+                <textarea id="editPlayersText" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white" placeholder="Player One&#10;Player Two"></textarea>
+                <button onclick="saveEditedPlayers()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-bold text-white">Save players</button>
+            </div>
+        </div>
+
         <div id="modalMatchCenter" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeModal('modalMatchCenter')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
@@ -597,6 +615,10 @@
             document.getElementById('dashFormatName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${format} · ${(db.tournament?.format || 'league').toUpperCase()}`;
             document.getElementById('dashFormatDesc').textContent = sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs per innings.` : sport === 'basketball' ? `${db.tournament?.sportRules?.periodCount || 4} periods · ${db.tournament?.sportRules?.periodMinutes || 10} minutes each.` : sport === 'badminton' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} games to 21 points.` : sport === 'tennis' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} sets.` : `Match duration: ${db.tournament?.duration || 10} mins per half.`;
             document.querySelectorAll('.football-only').forEach(el => el.classList.toggle('hidden', sport !== 'football'));
+            document.getElementById('nav-stats').classList.toggle('hidden', sport !== 'football' && sport !== 'cricket');
+            document.getElementById('viewerStatsLink').classList.toggle('hidden', sport !== 'football' && sport !== 'cricket');
+            document.getElementById('viewerStatsLink').querySelector('div').textContent = sport === 'cricket' ? 'Cricket Leaders →' : 'Player Stats →';
+            document.getElementById('viewerStatsLink').querySelectorAll('div')[1].textContent = sport === 'cricket' ? 'Top run scorers and wicket takers.' : 'Top scorers and goalkeeper saves.';
             document.getElementById('teamsTabDescription').textContent = sport === 'badminton' || sport === 'tennis' ? `Manage ${db.tournament?.entryFormat || 'singles'} entries and player names.` : 'Manage teams and registered players.';
             const matchCenterCopy = {
                 football: ['Match Timer →', 'Goals, scorers, assists and match time.'],
@@ -607,7 +629,7 @@
             }[sport];
             document.getElementById('quickMatchActionTitle').textContent = matchCenterCopy[0];
             document.getElementById('quickMatchActionDescription').textContent = matchCenterCopy[1];
-            if (sport !== 'football' && !document.getElementById('tab-stats').classList.contains('hidden')) window.switchTab('dashboard');
+            if (sport !== 'football' && sport !== 'cricket' && !document.getElementById('tab-stats').classList.contains('hidden')) window.switchTab('dashboard');
             document.getElementById('dashTeamCount').textContent = (db.teams || []).length;
             const playedCount = (db.fixtures || []).filter(f => f.played).length;
             document.getElementById('dashMatchCount').textContent = `${playedCount} / ${(db.fixtures || []).length}`;
@@ -914,6 +936,7 @@
                         ${(t.players || []).map(p => `<span class="bg-slate-950 border border-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg">${p.name} ${currentSport()==='football'?`<span class="text-emerald-400 text-[10px]">★${p.skill||7}</span>`:''}</span>`).join('')}
                         ${(!t.players || t.players.length === 0) ? '<span class="text-xs text-slate-500 italic">No players added yet</span>' : ''}
                     </div>
+                    ${currentSport()==='cricket' ? `<button onclick="openEditPlayers('${t.id}')" class="admin-only rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-bold text-emerald-300">Edit players</button>` : ''}
                 </div>
             `).join('');
         }
@@ -922,6 +945,26 @@
             if (!requireAdmin()) return;
             db.teams = db.teams.filter(t => t.id !== id);
             await saveStateToCloud();
+        };
+
+        let editingPlayersTeamId = null;
+        window.openEditPlayers = (teamId) => {
+            if (!requireAdmin()) return;
+            const team = db.teams.find(t => t.id === teamId); if (!team) return;
+            editingPlayersTeamId = teamId;
+            document.getElementById('editPlayersTitle').textContent = `Edit ${team.name} players`;
+            document.getElementById('editPlayersText').value = (team.players || []).map(p => p.name).join('\n');
+            openModal('modalEditPlayers');
+        };
+        window.saveEditedPlayers = async () => {
+            if (!requireAdmin() || !editingPlayersTeamId) return;
+            const team = db.teams.find(t => t.id === editingPlayersTeamId); if (!team) return;
+            const oldByName = new Map((team.players || []).map(p => [p.name.trim().toLowerCase(), p]));
+            const names = [...new Set(document.getElementById('editPlayersText').value.split(/[\n,]+/).map(n => n.trim()).filter(Boolean))];
+            team.players = names.map(name => oldByName.get(name.toLowerCase()) || ({id:'p_'+Math.random().toString(36).slice(2,8), name, skill:7, goals:0, assists:0, saves:0}));
+            await saveStateToCloud();
+            closeModal('modalEditPlayers');
+            editingPlayersTeamId = null;
         };
 
         window.generateFixtures = async () => {
@@ -972,6 +1015,7 @@
                                 <i class="fa-solid fa-play"></i> Match Center
                             </button>
                         </div>
+                        ${currentSport()==='cricket' ? `<button onclick="showCricketScorecard('${f.id}')" class="rounded-xl bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/30 px-3 py-2 text-xs font-bold text-amber-200">Scorecard</button>` : ''}
                     </div>
                 `;
             }).join('');
@@ -1041,8 +1085,47 @@
                 state.bowlerId = cricketRoster(teams.B)[0]?.id || ''; state.dismissedIds = []; state.history = [];
                 state.awaitingBowler = false; state.awaitingBatter = false; state.complete = false;
             }
+            state.scorecards ||= [];
+            cricketEnsureInningsCard(state, teams);
             return state;
         }
+        function cricketEnsureInningsCard(state, teams) {
+            state.scorecards ||= [];
+            let card = state.scorecards.find(c => c.innings === state.innings);
+            if (!card) {
+                card = {innings:state.innings, side:state.battingSide, runs:0, wickets:0, legalBalls:0, batters:{}, bowlers:{}, extras:{wide:0,noBall:0}};
+                state.scorecards.push(card);
+            }
+            card.side = state.battingSide;
+            const battingRoster = cricketRoster(teams[state.battingSide]);
+            const bowlingRoster = cricketRoster(teams[state.battingSide === 'A' ? 'B' : 'A']);
+            battingRoster.forEach(p => card.batters[p.id] ||= {id:p.id,name:p.name,runs:0,balls:0,fours:0,sixes:0,out:false});
+            bowlingRoster.forEach(p => card.bowlers[p.id] ||= {id:p.id,name:p.name,runs:0,wickets:0,legalBalls:0});
+            return card;
+        }
+        function renderCricketCardMarkup(f) {
+            const s = f.sportState || {};
+            const cards = s.scorecards || [];
+            if (!cards.length) return '<p class="text-xs text-slate-500">No deliveries recorded yet.</p>';
+            return cards.map(card => {
+                const team = (db.teams || []).find(t => t.id === (card.side === 'A' ? f.teamA : f.teamB));
+                const inningsOver = `${Math.floor(card.legalBalls/6)}.${card.legalBalls%6}`;
+                const batters = Object.values(card.batters || {});
+                const bowlers = Object.values(card.bowlers || {});
+                return `<section class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-white">${team?.name || 'Team'} · Innings ${card.innings}</h3><span class="font-mono font-black text-emerald-300">${card.runs}/${card.wickets} <span class="text-xs text-slate-400">(${inningsOver} ov)</span></span></div>
+                    <div class="overflow-x-auto"><table class="w-full min-w-[420px] text-xs"><thead class="text-slate-500"><tr><th class="py-1 text-left">Batter</th><th class="text-right">R</th><th class="text-right">B</th><th class="text-right">4s</th><th class="text-right">6s</th><th class="text-right">Status</th></tr></thead><tbody>${batters.map(p=>`<tr class="border-t border-slate-800"><td class="py-1.5 text-left font-semibold text-slate-200">${p.name}</td><td class="text-right font-bold text-white">${p.runs}</td><td class="text-right text-slate-300">${p.balls}</td><td class="text-right text-slate-300">${p.fours}</td><td class="text-right text-slate-300">${p.sixes}</td><td class="text-right text-slate-400">${p.out?'out':'not out'}</td></tr>`).join('')}</tbody></table></div>
+                    <div><h4 class="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Bowling</h4><div class="overflow-x-auto"><table class="w-full min-w-[320px] text-xs"><thead class="text-slate-500"><tr><th class="py-1 text-left">Bowler</th><th class="text-right">O</th><th class="text-right">R</th><th class="text-right">W</th></tr></thead><tbody>${bowlers.map(p=>`<tr class="border-t border-slate-800"><td class="py-1.5 text-left text-slate-200">${p.name}</td><td class="text-right text-slate-300">${Math.floor(p.legalBalls/6)}.${p.legalBalls%6}</td><td class="text-right text-slate-300">${p.runs}</td><td class="text-right font-bold text-white">${p.wickets}</td></tr>`).join('')}</tbody></table></div></div>
+                    <p class="text-[10px] text-slate-500">Extras: ${card.extras?.wide || 0} wides, ${card.extras?.noBall || 0} no-balls</p>
+                </section>`;
+            }).join('');
+        }
+        window.showCricketScorecard = (fixtureId) => {
+            const f = db.fixtures.find(x => x.id === fixtureId); if (!f) return;
+            document.getElementById('cricketScorecardTitle').textContent = `${teamsName(f,'A')} vs ${teamsName(f,'B')} · Scorecard`;
+            document.getElementById('cricketScorecardContent').innerHTML = renderCricketCardMarkup(f);
+            openModal('modalCricketScorecard');
+        };
         function cricketRoster(team) { return (team?.players || []).slice(0, parseInt(db.tournament?.teamSize) || 11); }
         function renderCricketControls(f, state, panel) {
             const teams = matchTeams(f);
@@ -1069,7 +1152,8 @@
                 <div class="grid grid-cols-3 gap-2 text-xs"><label>Striker<select onchange="setCricketPlayer('strikerId',this.value)" class="${fieldClass}">${options(batters,state.strikerId)}</select></label><label>Non-striker<select onchange="setCricketPlayer('nonStrikerId',this.value)" class="${fieldClass}">${options(batters,state.nonStrikerId,[state.strikerId])}</select></label><label>Bowler<select onchange="setCricketPlayer('bowlerId',this.value)" class="${fieldClass}">${options(bowlers,state.bowlerId)}</select></label></div>
                 ${insufficient ? '<p class="text-center text-xs text-rose-300">Add at least two players to each team before scoring cricket.</p>' : ''}${prompts}
                 ${endMessage ? `<p class="text-center text-xs text-emerald-300">${endMessage}</p>` : ''}
-                <div class="grid grid-cols-4 gap-2">${[0,1,2,3,4,5,6].map(n=>`<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('runs',${n})" class="rounded-lg bg-slate-800 py-2 font-bold disabled:opacity-40">+${n}</button>`).join('')}<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wide')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">Wide +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('noball')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">No-ball +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wicket')" class="rounded-lg bg-rose-900 py-2 text-xs font-bold disabled:opacity-40">Wicket</button><button ${(state.history||[]).length?'':'disabled'} onclick="undoCricketDelivery()" class="rounded-lg bg-slate-700 py-2 text-xs disabled:opacity-40">Undo ball</button></div>`;
+                <div class="grid grid-cols-4 gap-2">${[0,1,2,3,4,5,6].map(n=>`<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('runs',${n})" class="rounded-lg bg-slate-800 py-2 font-bold disabled:opacity-40">+${n}</button>`).join('')}<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wide')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">Wide +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('noball')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">No-ball +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wicket')" class="rounded-lg bg-rose-900 py-2 text-xs font-bold disabled:opacity-40">Wicket</button><button ${(state.history||[]).length?'':'disabled'} onclick="undoCricketDelivery()" class="rounded-lg bg-slate-700 py-2 text-xs disabled:opacity-40">Undo ball</button></div>
+                <div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-sm font-bold text-white">Live scorecard</h3><div class="space-y-3">${renderCricketCardMarkup(f)}</div></div>`;
         }
 
         async function saveLiveSportMatch(f) {
@@ -1146,7 +1230,15 @@
             const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const s=cricketStateFor(f);if(s.complete||s.awaitingBowler||s.awaitingBatter)return;
             const previous=JSON.parse(JSON.stringify(s));previous.history=[];s.history||=[];s.history.push(previous);if(s.history.length>30)s.history.shift();
             const side=s.battingSide, striker=s.strikerId, legal=type!=='wide'&&type!=='noball';
-            if(type==='runs')s.runs+=runs;else if(type==='wide'||type==='noball')s.runs+=1;else if(type==='wicket'){s.wickets++;s.dismissedIds.push(striker);s.awaitingBatter=true;}
+            const card=cricketEnsureInningsCard(s,matchTeams(f));
+            const batter=card.batters[striker] ||= {id:striker,name:cricketRoster(matchTeams(f)[side]).find(p=>p.id===striker)?.name||'Batter',runs:0,balls:0,fours:0,sixes:0,out:false};
+            const bowler=card.bowlers[s.bowlerId] ||= {id:s.bowlerId,name:cricketRoster(matchTeams(f)[side==='A'?'B':'A']).find(p=>p.id===s.bowlerId)?.name||'Bowler',runs:0,wickets:0,legalBalls:0};
+            if(type==='runs'){s.runs+=runs;batter.runs+=runs;bowler.runs+=runs;if(runs===4)batter.fours++;if(runs===6)batter.sixes++;}
+            else if(type==='wide'){s.runs+=1;bowler.runs++;card.extras.wide++;}
+            else if(type==='noball'){s.runs+=1;bowler.runs++;card.extras.noBall++;}
+            else if(type==='wicket'){s.wickets++;s.dismissedIds.push(striker);s.awaitingBatter=true;batter.out=true;bowler.wickets++;}
+            if(legal){batter.balls++;bowler.legalBalls++;card.legalBalls++;}
+            card.runs=s.runs;card.wickets=s.wickets;
             if(type==='runs'&&runs%2===1){const temp=s.strikerId;s.strikerId=s.nonStrikerId;s.nonStrikerId=temp;}
             if(legal)s.legalBalls++;
             const battingTeam=matchTeams(f)[side], maxWickets=Math.max(1,cricketRoster(battingTeam).length-1), maxOvers=parseInt(db.tournament?.sportRules?.overs)||20;
@@ -1344,6 +1436,35 @@
         }
 
         function renderStats() {
+            if (currentSport() === 'cricket') {
+                const runsByPlayer = new Map(), wicketsByPlayer = new Map();
+                (db.fixtures || []).forEach(f => (f.sportState?.scorecards || []).forEach(card => {
+                    const team = (db.teams || []).find(t => t.id === (card.side === 'A' ? f.teamA : f.teamB));
+                    Object.values(card.batters || {}).forEach(p => {
+                        const row = runsByPlayer.get(p.id) || {id:p.id,name:p.name,teamName:team?.name||'',runs:0,balls:0};
+                        row.runs += p.runs || 0; row.balls += p.balls || 0; runsByPlayer.set(p.id,row);
+                    });
+                    const bowlingTeam = (db.teams || []).find(t => t.id === (card.side === 'A' ? f.teamB : f.teamA));
+                    Object.values(card.bowlers || {}).forEach(p => {
+                        const row = wicketsByPlayer.get(p.id) || {id:p.id,name:p.name,teamName:bowlingTeam?.name||'',wickets:0,runs:0};
+                        row.wickets += p.wickets || 0; row.runs += p.runs || 0; wicketsByPlayer.set(p.id,row);
+                    });
+                }));
+                const leaders = [...runsByPlayer.values()].sort((a,b)=>b.runs-a.runs || a.name.localeCompare(b.name)).slice(0,5);
+                const wicketTakers = [...wicketsByPlayer.values()].sort((a,b)=>b.wickets-a.wickets || a.runs-b.runs).slice(0,5);
+                document.querySelector('#tab-stats h2').textContent = 'Cricket Player Leaders';
+                document.querySelector('#tab-stats > div:first-child p').textContent = 'Tournament totals from recorded cricket scorecards.';
+                document.querySelector('#topScorersList').previousElementSibling.innerHTML = '<i class="fa-solid fa-cricket-bat-ball"></i> Top Run Scorers';
+                document.querySelector('#topKeepersList').previousElementSibling.innerHTML = '<i class="fa-solid fa-baseball"></i> Top Wicket Takers';
+                const renderRows = (rows, kind, valueKey, color) => rows.map((p,i)=>`<div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs"><div class="flex items-center gap-2"><span class="font-bold ${color} w-4">#${i+1}</span><div><div class="font-bold text-white">${p.name}</div><div class="text-[10px] text-slate-400">${p.teamName}${kind==='Runs'&&p.balls?` · ${p.balls} balls`:''}</div></div></div><div class="${color.replace('text-','bg-')}/20 ${color} font-black px-2.5 py-1 rounded-lg border border-current/30">${p[valueKey]} ${kind}</div></div>`).join('') || `<div class="text-xs text-slate-500">No ${kind.toLowerCase()} recorded yet</div>`;
+                document.getElementById('topScorersList').innerHTML = renderRows(leaders,'Runs','runs','text-amber-300');
+                document.getElementById('topKeepersList').innerHTML = renderRows(wicketTakers,'Wickets','wickets','text-emerald-300');
+                return;
+            }
+            document.querySelector('#tab-stats h2').textContent = 'Player Leaderboards & Awards';
+            document.querySelector('#tab-stats > div:first-child p').textContent = 'Golden Boot, Playmaker Assists, and Goalkeeper records.';
+            document.querySelector('#topScorersList').previousElementSibling.innerHTML = '<i class="fa-solid fa-shoe-prints"></i> Golden Boot (Top Scorers)';
+            document.querySelector('#topKeepersList').previousElementSibling.innerHTML = '<i class="fa-solid fa-hands-bubbles"></i> Clean Sheets & Saves';
             let allPlayers = [];
             (db.teams || []).forEach(t => {
                 (t.players || []).forEach(p => { allPlayers.push({ ...p, teamName: t.name }); });
