@@ -11,6 +11,9 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         body:not(.is-admin) .admin-only { display: none !important; }
         body.is-admin .viewer-only { display: none !important; }
+        body.no-tournament-state nav,
+        body.no-tournament-state .tab-content,
+        body.no-tournament-state footer { display: none !important; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
@@ -479,13 +482,15 @@
                 unsubscribeCupListener = null;
             }
             if (!cupId) {
+                document.body.classList.add('no-tournament-state');
                 document.getElementById('emptyCupNotice').classList.remove('hidden');
                 document.getElementById('headerTournamentName').textContent = "No Tournament Link";
                 document.getElementById('dashFormatName').textContent = "Not Set";
                 return;
             }
 
-            document.getElementById('emptyCupNotice').classList.add('hidden');
+            document.body.classList.add('no-tournament-state');
+            document.getElementById('emptyCupNotice').classList.remove('hidden');
             activeCupId = cupId;
             localStorage.setItem('pitchmaster_last_cup', cupId);
 
@@ -504,9 +509,11 @@
 
                 if (snapshot.exists()) {
                     db = snapshot.data();
+                    document.body.classList.remove('no-tournament-state');
                     document.getElementById('emptyCupNotice').classList.add('hidden');
                     refreshUI();
                 } else {
+                    document.body.classList.add('no-tournament-state');
                     document.getElementById('emptyCupNotice').classList.remove('hidden');
                     document.getElementById('headerTournamentName').textContent = "Tournament Not Found";
                 }
