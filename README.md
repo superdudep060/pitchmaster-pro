@@ -1,18 +1,27 @@
 # PitchMaster Pro
 
-A single-page football tournament manager for small-sided formats (2v2 to 7v7). The app uses Firebase Authentication and Cloud Firestore.
+A single-page, Firebase-backed tournament manager with separate modes for football, badminton, tennis, basketball, and cricket.
 
-## Run and publish
+## Create and run a tournament
 
-This is a static site. Open `index.html` in a browser for a quick local preview. To publish with GitHub Pages:
+1. Sign in using Firebase Authentication through **Admin Login**.
+2. Select **New Cup**, choose a sport and tournament format, then enter the sport settings.
+3. Add teams or player/pair entries and their player names. Use **Generate Schedule** to create round-robin fixtures.
+4. Open **Match Center** on a fixture to record live results. Changes sync to Cloud Firestore.
+5. Use **Share This Cup** to copy a spectator link for one tournament.
 
-1. Create a GitHub repository and upload `index.html` and this `README.md` to its root.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select the `main` branch and `/ (root)`, then save.
-4. Wait for the Pages deployment to finish. GitHub will show the public site address in **Settings → Pages**.
+## Sport modes
+
+- **Football:** 2v2 to 7v7, match timer, goals, scorer and optional assist.
+- **Badminton:** singles or doubles, best of 3 or 5 games, rally scoring to 21, win by 2 (30 point cap), and serving-side display.
+- **Tennis:** singles or doubles, best of 3 or 5 sets, advantage scoring, and a 7-point tiebreak at 6–6 (win by 2).
+- **Basketball:** 3x3 or 5x5, 2 halves or 4 quarters, adjustable period length, team fouls, and +1/+2/+3 scoring.
+- **Cricket:** 5 to 11 players, configurable overs per innings (1–50), run buttons from 0 to 6, wide, no-ball, wicket, strike rotation, over tracking, next-batter selection, and a required new-bowler selection after each over. Add at least two players to each team to score.
+
+## GitHub Pages deployment
+
+This is a static site. The repository is configured to publish `index.html` from the root of the `main` branch. GitHub Pages rebuilds the site after changes are committed to `main`.
 
 ## Firebase setup
 
-The app already contains Firebase project configuration. Confirm that the Firebase Authentication sign-in method and Firestore database are enabled for that project, and that the Firestore rules match your intended access model before sharing the site. The app’s README that came in the archive included an example ruleset; review it in the Firebase console before applying it.
-
-Admin login uses Firebase email and password. Use **Share This Cup** in the app to generate a viewer link for a tournament.
+The page contains Firebase project configuration. Make sure Firebase Authentication and Cloud Firestore are enabled and review Firestore security rules for the access you intend before sharing the site. Admin controls require an authenticated user. Do not use broad write rules for a public app.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PitchMaster Pro - Multi-Tournament Live Manager</title>
+    <title>PitchMaster Pro - Multi-Sport Tournament Manager</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -50,7 +50,7 @@
                 <button onclick="openNewTournamentModal()" class="admin-only bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus"></i> New Cup
                 </button>
-                <button onclick="loadSampleData()" class="admin-only bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition border border-slate-700 cursor-pointer">
+                <button id="sampleCupButton" onclick="loadSampleData()" class="admin-only football-only bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition border border-slate-700 cursor-pointer">
                     <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Sample Cup
                 </button>
 
@@ -74,7 +74,7 @@
                 <button onclick="switchTab('teams')" id="nav-teams" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1.5"></i> Teams & Players</button>
                 <button onclick="switchTab('fixtures')" id="nav-fixtures" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-calendar-days mr-1.5"></i> Fixtures & Matches</button>
                 <button onclick="switchTab('standings')" id="nav-standings" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-trophy mr-1.5"></i> Standings</button>
-                <button onclick="switchTab('stats')" id="nav-stats" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-chart-bar mr-1.5"></i> Stats & Awards</button>
+                <button onclick="switchTab('stats')" id="nav-stats" class="football-only tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-chart-bar mr-1.5"></i> Stats & Awards</button>
             </div>
         </nav>
     </header>
@@ -92,7 +92,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Tournament Format</span>
+                        <span class="text-xs font-bold uppercase tracking-wider">Sport Format</span>
                         <i class="fa-solid fa-shapes text-emerald-500"></i>
                     </div>
                     <div id="dashFormatName" class="text-xl font-bold text-white">Loading...</div>
@@ -130,15 +130,15 @@
                     </button>
                     <button onclick="switchTab('teams'); openAddTeamModal();" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
                         <div class="text-blue-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Add Teams &rarr;</div>
-                        <div class="text-xs text-slate-400">Register squads and bulk import players.</div>
+                        <div class="text-xs text-slate-400">Add teams or entries and their players.</div>
                     </button>
-                    <button onclick="openAutoGenerateModal()" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
+                    <button id="quickAutoBalance" onclick="openAutoGenerateModal()" class="football-only p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
                         <div class="text-purple-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Auto-Balance Teams &rarr;</div>
                         <div class="text-xs text-slate-400">Input skill levels and generate fair teams.</div>
                     </button>
                     <button onclick="switchTab('fixtures')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
-                        <div class="text-amber-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Match Timer &rarr;</div>
-                        <div class="text-xs text-slate-400">Live countdown, goals, cards & audio.</div>
+                        <div id="quickMatchActionTitle" class="text-amber-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Live Match Center &rarr;</div>
+                        <div id="quickMatchActionDescription" class="text-xs text-slate-400">Score and manage live matches.</div>
                     </button>
                 </div>
             </div>
@@ -150,13 +150,13 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <button onclick="switchTab('teams')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
                         <div class="text-blue-400 font-bold mb-1">View Teams & Rosters &rarr;</div>
-                        <div class="text-xs text-slate-400">Check squads and player ratings.</div>
+                        <div class="text-xs text-slate-400">See participants and their rosters.</div>
                     </button>
                     <button onclick="switchTab('standings')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
                         <div class="text-emerald-400 font-bold mb-1">Live Standings &rarr;</div>
                         <div class="text-xs text-slate-400">Points, goal difference, and rankings.</div>
                     </button>
-                    <button onclick="switchTab('stats')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
+                    <button id="viewerStatsLink" onclick="switchTab('stats')" class="football-only p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
                         <div class="text-amber-400 font-bold mb-1">Player Stats &rarr;</div>
                         <div class="text-xs text-slate-400">Top scorers and goalkeeper saves.</div>
                     </button>
@@ -169,7 +169,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
                 <div>
                     <h2 class="text-lg font-bold text-white">Teams & Roster Management</h2>
-                    <p class="text-xs text-slate-400">View registered squads and player skill ratings.</p>
+                    <p id="teamsTabDescription" class="text-xs text-slate-400">View registered teams and players.</p>
                 </div>
                 <div class="admin-only flex flex-wrap gap-2">
                     <button onclick="openAutoGenerateModal()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
@@ -228,7 +228,7 @@
 
     <!-- FOOTER -->
     <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500 mt-8">
-        PitchMaster Pro &bull; Tournament-Specific Spectator Links &amp; Firebase Admin Control
+        PitchMaster Pro &bull; Multi-Sport Tournament Manager
     </footer>
 
     <!-- MODALS -->
@@ -271,25 +271,24 @@
     </div>
 
     <!-- New Tournament Modal -->
-    <div id="modalNewTournament" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div id="modalNewTournament" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-trophy text-emerald-400"></i> Create New Tournament Cup</h3>
             <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Tournament Name</label>
-                <input type="text" id="inputCupName" placeholder="e.g. Friday Night 5v5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <input type="text" id="inputCupName" placeholder="e.g. Weekend Tournament" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Sport</label>
+                <select id="inputSport" onchange="updateSportSetup()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option value="football">Football</option>
+                    <option value="badminton">Badminton</option>
+                    <option value="tennis">Tennis</option>
+                    <option value="basketball">Basketball</option>
+                    <option value="cricket">Cricket</option>
+                </select>
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">Squad Format</label>
-                    <select id="inputTeamSize" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                        <option value="2">2v2 (Duo)</option>
-                        <option value="3">3v3 (Trio)</option>
-                        <option value="4">4v4</option>
-                        <option value="5" selected>5v5 (Futsal)</option>
-                        <option value="6">6v6</option>
-                        <option value="7">7v7 (Small-Sided)</option>
-                    </select>
-                </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1">Format Type</label>
                     <select id="inputFormatType" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
@@ -297,14 +296,21 @@
                         <option value="knockout">Knockout Bracket</option>
                     </select>
                 </div>
+                <div id="sportEntryFormatWrap">
+                    <label id="sportEntryFormatLabel" class="block text-xs font-semibold text-slate-400 mb-1">Players per side</label>
+                    <select id="inputEntryFormat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+                </div>
             </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Half Duration (Minutes)</label>
-                <input type="number" id="inputMatchDuration" value="10" min="1" max="90" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <div id="sportSetupFields" class="grid grid-cols-2 gap-3"></div>
+            <div id="footballSetupFields" class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Half Duration (Minutes)</label>
+                    <input type="number" id="inputMatchDuration" value="10" min="1" max="90" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modalNewTournament')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
-                <button onclick="saveNewTournament()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">Create & Sync Cup</button>
+                <button onclick="saveNewTournament()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">Create & Sync Tournament</button>
             </div>
         </div>
     </div>
@@ -312,9 +318,9 @@
     <!-- Add Team Modal -->
     <div id="modalAddTeam" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield text-blue-400"></i> Add New Team</h3>
+            <h3 id="addTeamModalTitle" class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield text-blue-400"></i> Add New Team</h3>
             <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Team Name</label>
+                <label id="teamEntryNameLabel" class="block text-xs font-semibold text-slate-400 mb-1">Team Name</label>
                 <input type="text" id="inputTeamName" placeholder="e.g. FC Dynamo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
             </div>
             <div>
@@ -329,8 +335,8 @@
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Bulk Roster / Players (Name, Skill 1-10)</label>
-                <textarea id="inputTeamRosterText" rows="3" placeholder="Messi (9), Pedri (8), Ter Stegen (7)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+                <label id="teamRosterLabel" class="block text-xs font-semibold text-slate-400 mb-1">Players (one name per player)</label>
+                <textarea id="inputTeamRosterText" rows="3" placeholder="Player 1, Player 2, Player 3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modalAddTeam')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
@@ -365,12 +371,12 @@
     </div>
 
     <!-- Live Match Center Modal -->
-    <div id="modalMatchCenter" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 space-y-6 shadow-2xl relative">
+        <div id="modalMatchCenter" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeModal('modalMatchCenter')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
             <div class="text-center">
-                <span class="text-xs uppercase tracking-widest bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 font-bold">Live Admin Match Center</span>
-                <div id="matchModalTimer" class="text-5xl font-black text-white mt-3 tracking-wider font-mono">10:00</div>
+                <span id="matchCenterTitle" class="text-xs uppercase tracking-widest bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 font-bold">Live Admin Match Center</span>
+                <div id="matchTimerDisplay" class="text-5xl font-black text-white mt-3 tracking-wider font-mono"><span id="matchModalTimer">10:00</span></div>
             </div>
             <div class="grid grid-cols-3 items-center bg-slate-950/80 border border-slate-800 rounded-2xl p-4 text-center">
                 <div>
@@ -383,13 +389,13 @@
                     <div id="scoreB" class="text-4xl font-black text-blue-400 mt-1">0</div>
                 </div>
             </div>
-            <div class="flex justify-center gap-2">
+            <div id="footballTimerControls" class="flex justify-center gap-2">
                 <button onclick="startTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-play"></i> Start</button>
                 <button onclick="pauseTimer()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-pause"></i> Pause</button>
                 <button onclick="adjustTimer(60)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">+1 Min</button>
                 <button onclick="resetTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
             </div>
-            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+            <div id="footballScoreControls" class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
                 <button onclick="openGoalEventModal('A')" class="p-3 bg-emerald-950/40 hover:bg-emerald-900/40 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-futbol"></i> Goal for Team A
                 </button>
@@ -397,6 +403,7 @@
                     <i class="fa-solid fa-futbol"></i> Goal for Team B
                 </button>
             </div>
+            <div id="sportMatchControls" class="hidden space-y-4 pt-2 border-t border-slate-800"></div>
             <div class="flex justify-between items-center pt-2">
                 <button onclick="closeModal('modalMatchCenter'); renderFixtures();" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">Close & Sync</button>
                 <button onclick="finishLiveMatch()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Finalize Match Result</button>
@@ -584,9 +591,23 @@
         }
 
         function refreshUI() {
-            document.getElementById('headerTournamentName').textContent = db.tournament?.name || "PitchMaster Cup";
-            document.getElementById('dashFormatName').textContent = `${db.tournament?.teamSize || 5}v${db.tournament?.teamSize || 5} - ${(db.tournament?.format || 'league').toUpperCase()}`;
-            document.getElementById('dashFormatDesc').textContent = `Match duration: ${db.tournament?.duration || 10} mins per half.`;
+            const sport = db.tournament?.sport || 'football';
+            document.getElementById('headerTournamentName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${db.tournament?.name || "PitchMaster Cup"}`;
+            const format = sport === 'badminton' || sport === 'tennis' ? (db.tournament?.entryFormat || 'singles') : sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs` : sport === 'basketball' ? `${db.tournament?.entryFormat || '5'}x${db.tournament?.entryFormat || '5'}` : `${db.tournament?.teamSize || 5}v${db.tournament?.teamSize || 5}`;
+            document.getElementById('dashFormatName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${format} · ${(db.tournament?.format || 'league').toUpperCase()}`;
+            document.getElementById('dashFormatDesc').textContent = sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs per innings.` : sport === 'basketball' ? `${db.tournament?.sportRules?.periodCount || 4} periods · ${db.tournament?.sportRules?.periodMinutes || 10} minutes each.` : sport === 'badminton' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} games to 21 points.` : sport === 'tennis' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} sets.` : `Match duration: ${db.tournament?.duration || 10} mins per half.`;
+            document.querySelectorAll('.football-only').forEach(el => el.classList.toggle('hidden', sport !== 'football'));
+            document.getElementById('teamsTabDescription').textContent = sport === 'badminton' || sport === 'tennis' ? `Manage ${db.tournament?.entryFormat || 'singles'} entries and player names.` : 'Manage teams and registered players.';
+            const matchCenterCopy = {
+                football: ['Match Timer →', 'Goals, scorers, assists and match time.'],
+                badminton: ['Rally Scoreboard →', 'Games, points and serving side.'],
+                tennis: ['Point Scoreboard →', 'Sets, games, point score and server.'],
+                basketball: ['Game Clock →', 'Periods, team fouls and +1/+2/+3 scoring.'],
+                cricket: ['Cricket Scorecard →', 'Overs, runs, wickets, batters and bowlers.']
+            }[sport];
+            document.getElementById('quickMatchActionTitle').textContent = matchCenterCopy[0];
+            document.getElementById('quickMatchActionDescription').textContent = matchCenterCopy[1];
+            if (sport !== 'football' && !document.getElementById('tab-stats').classList.contains('hidden')) window.switchTab('dashboard');
             document.getElementById('dashTeamCount').textContent = (db.teams || []).length;
             const playedCount = (db.fixtures || []).filter(f => f.played).length;
             document.getElementById('dashMatchCount').textContent = `${playedCount} / ${(db.fixtures || []).length}`;
@@ -594,6 +615,11 @@
             renderFixtures();
             renderStandings();
             renderStats();
+            updateTeamEntryLabels();
+            if (currentActiveMatchId) {
+                const activeMatch = (db.fixtures || []).find(f => f.id === currentActiveMatchId);
+                if (activeMatch && !document.getElementById('modalMatchCenter').classList.contains('hidden')) renderSportMatchControls(activeMatch);
+            }
         }
 
         window.switchActiveTournament = (cupId) => {
@@ -676,20 +702,77 @@
         window.openAddTeamModal = () => { if (requireAdmin()) openModal('modalAddTeam'); };
         window.openAutoGenerateModal = () => { if (requireAdmin()) openModal('modalAutoGenerate'); };
 
+        const fieldClass = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500';
+        window.updateSportSetup = () => {
+            const sport = document.getElementById('inputSport').value;
+            const entry = document.getElementById('inputEntryFormat');
+            const label = document.getElementById('sportEntryFormatLabel');
+            const setup = document.getElementById('sportSetupFields');
+            const footballFields = document.getElementById('footballSetupFields');
+            const options = {
+                football: { label: 'Players per side', values: [['2','2v2'],['3','3v3'],['4','4v4'],['5','5v5'],['6','6v6'],['7','7v7']] },
+                badminton: { label: 'Match type', values: [['singles','Singles'],['doubles','Doubles']] },
+                tennis: { label: 'Match type', values: [['singles','Singles'],['doubles','Doubles']] },
+                basketball: { label: 'Players on court', values: [['3','3x3'],['5','5x5']] },
+                cricket: { label: 'Players per team', values: [['5','5 players'],['6','6 players'],['7','7 players'],['8','8 players'],['9','9 players'],['10','10 players'],['11','11 players']] }
+            }[sport];
+            label.textContent = options.label;
+            entry.innerHTML = options.values.map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
+            if (sport === 'football' || sport === 'basketball') entry.value = '5';
+            if (sport === 'cricket') entry.value = '11';
+            footballFields.classList.toggle('hidden', sport !== 'football');
+            if (sport === 'badminton') {
+                setup.innerHTML = `<div><label class="block text-xs font-semibold text-slate-400 mb-1">Games to win</label><select id="inputBestOf" class="${fieldClass}"><option value="3">Best of 3 (21 points, win by 2, cap 30)</option><option value="5">Best of 5 (21 points, win by 2, cap 30)</option></select></div><p class="col-span-2 text-xs text-slate-500">A match is won by taking the majority of games.</p>`;
+            } else if (sport === 'tennis') {
+                setup.innerHTML = `<div><label class="block text-xs font-semibold text-slate-400 mb-1">Sets to win</label><select id="inputBestOf" class="${fieldClass}"><option value="3">Best of 3 sets</option><option value="5">Best of 5 sets</option></select></div><p class="col-span-2 text-xs text-slate-500">Standard advantage scoring; sets need 6 games by 2, with a 7-point tiebreak at 6–6.</p>`;
+            } else if (sport === 'basketball') {
+                setup.innerHTML = `<div><label class="block text-xs font-semibold text-slate-400 mb-1">Quarter length (minutes)</label><input id="inputPeriodMinutes" type="number" value="10" min="1" max="20" class="${fieldClass}"></div><div><label class="block text-xs font-semibold text-slate-400 mb-1">Quarters</label><select id="inputPeriodCount" class="${fieldClass}"><option value="4">4 quarters</option><option value="2">2 halves</option></select></div><p class="col-span-2 text-xs text-slate-500">Live scoring supports free throws (+1), field goals (+2), and three-pointers (+3).</p>`;
+            } else if (sport === 'cricket') {
+                setup.innerHTML = `<div><label class="block text-xs font-semibold text-slate-400 mb-1">Overs per innings</label><input id="inputOvers" type="number" value="20" min="1" max="50" class="${fieldClass}"></div><p class="col-span-2 text-xs text-slate-500">Live scoring: 0–6 runs, wide, no-ball, and wicket. Strike changes on odd runs; a new bowler is required every over.</p>`;
+            } else {
+                setup.innerHTML = '';
+            }
+            document.getElementById('inputCupName').placeholder = sport === 'football' ? 'e.g. Friday Night 5v5' : `e.g. Weekend ${sport[0].toUpperCase()+sport.slice(1)} Cup`;
+        };
+        window.updateSportSetup();
+
+        function updateTeamEntryLabels() {
+            const sport = db.tournament?.sport || 'football';
+            const entryLabel = sport === 'badminton' || sport === 'tennis' ? 'Player / Pair Name' : sport === 'cricket' ? 'Team Name' : 'Team Name';
+            document.getElementById('addTeamModalTitle').lastChild.textContent = ` Add ${sport === 'badminton' || sport === 'tennis' ? 'Player / Pair' : 'Team'}`;
+            document.getElementById('teamEntryNameLabel').textContent = entryLabel;
+            document.getElementById('teamRosterLabel').textContent = sport === 'football' ? 'Squad / Players (optional skill in parentheses)' : 'Players (one name per player)';
+            document.getElementById('inputTeamName').placeholder = sport === 'badminton' || sport === 'tennis' ? 'e.g. Alex / Sam' : sport === 'cricket' ? 'e.g. Riverside XI' : sport === 'basketball' ? 'e.g. City Hoopers' : 'e.g. Team Blue';
+            document.getElementById('inputTeamRosterText').placeholder = sport === 'football' ? 'Player A (9), Player B (8)' : 'Player A, Player B, Player C';
+        }
+
         window.saveNewTournament = async () => {
             if (!requireAdmin()) return;
             const cupName = document.getElementById('inputCupName').value.trim() || 'Tournament Cup';
             const newCupId = 'cup_' + Math.random().toString(36).substr(2, 7);
+            const sport = document.getElementById('inputSport').value;
+            const entryFormat = document.getElementById('inputEntryFormat').value;
+            const sportRules = {};
+            if (sport === 'badminton' || sport === 'tennis') sportRules.bestOf = parseInt(document.getElementById('inputBestOf').value);
+            if (sport === 'basketball') {
+                sportRules.periodMinutes = parseInt(document.getElementById('inputPeriodMinutes').value) || 10;
+                sportRules.periodCount = parseInt(document.getElementById('inputPeriodCount').value) || 4;
+            }
+            if (sport === 'cricket') sportRules.overs = Math.max(1, Math.min(50, parseInt(document.getElementById('inputOvers').value) || 20));
             db = {
                 tournament: {
                     name: cupName,
-                    teamSize: parseInt(document.getElementById('inputTeamSize').value),
+                    sport,
+                    entryFormat,
+                    teamSize: sport === 'football' || sport === 'basketball' ? parseInt(entryFormat) : (entryFormat === 'doubles' ? 2 : sport === 'cricket' ? parseInt(entryFormat) : 1),
                     format: document.getElementById('inputFormatType').value,
-                    duration: parseInt(document.getElementById('inputMatchDuration').value) || 10
+                    duration: sport === 'basketball' ? sportRules.periodMinutes : sport === 'football' ? (parseInt(document.getElementById('inputMatchDuration').value) || 10) : 0,
+                    sportRules
                 },
                 teams: [],
                 fixtures: []
             };
+            updateTeamEntryLabels();
             activeCupId = newCupId;
             await saveStateToCloud();
             subscribeToSpecificTournament(newCupId);
@@ -828,8 +911,8 @@
                         <button onclick="deleteTeam('${t.id}')" class="admin-only text-slate-500 hover:text-rose-400 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                     </div>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        ${(t.players || []).map(p => `<span class="bg-slate-950 border border-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg">${p.name} <span class="text-emerald-400 text-[10px]">★${p.skill||7}</span></span>`).join('')}
-                        ${(!t.players || t.players.length === 0) ? '<span class="text-xs text-slate-500 italic">No players in squad</span>' : ''}
+                        ${(t.players || []).map(p => `<span class="bg-slate-950 border border-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg">${p.name} ${currentSport()==='football'?`<span class="text-emerald-400 text-[10px]">★${p.skill||7}</span>`:''}</span>`).join('')}
+                        ${(!t.players || t.players.length === 0) ? '<span class="text-xs text-slate-500 italic">No players added yet</span>' : ''}
                     </div>
                 </div>
             `).join('');
@@ -894,6 +977,199 @@
             }).join('');
         }
 
+        function currentSport() { return db.tournament?.sport || 'football'; }
+        function currentSportName() { return currentSport()[0].toUpperCase() + currentSport().slice(1); }
+        function matchTeams(f) {
+            return {
+                A: (db.teams || []).find(t => t.id === f.teamA),
+                B: (db.teams || []).find(t => t.id === f.teamB)
+            };
+        }
+        function sideName(side) {
+            const teams = matchTeams(db.fixtures.find(x => x.id === currentActiveMatchId) || {});
+            return teams[side]?.name || `Team ${side}`;
+        }
+        function setLiveScore(f) {
+            document.getElementById('scoreA').textContent = f.scoreA ?? 0;
+            document.getElementById('scoreB').textContent = f.scoreB ?? 0;
+        }
+        function renderSportMatchControls(f) {
+            const sport = currentSport();
+            const panel = document.getElementById('sportMatchControls');
+            const football = sport === 'football';
+            document.getElementById('footballTimerControls').classList.toggle('hidden', sport !== 'football' && sport !== 'basketball');
+            document.getElementById('matchTimerDisplay').classList.toggle('hidden', sport !== 'football' && sport !== 'basketball');
+            document.getElementById('footballScoreControls').classList.toggle('hidden', !football);
+            panel.classList.toggle('hidden', football);
+            if (football) return;
+            const state = f.sportState || (f.sportState = {});
+            if (sport === 'badminton') {
+                state.games ||= [0,0]; state.points ||= [0,0]; state.server ||= 'A'; state.complete ||= false;
+                f.scoreA = state.games[0]; f.scoreB = state.games[1]; setLiveScore(f);
+                const needed = Math.floor((parseInt(db.tournament?.sportRules?.bestOf) || 3) / 2) + 1;
+                const winner = state.complete ? (state.games[0] > state.games[1] ? sideName('A') : sideName('B')) : '';
+                panel.innerHTML = `<div class="text-center text-sm text-slate-300">Games ${state.games[0]}–${state.games[1]} · Game to 21 (win by 2, cap 30) · First to ${needed} games</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
+                    <div class="grid grid-cols-2 gap-3"><button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('A')" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('A')}</button><button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('B')" class="rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('B')}</button></div>
+                    <div class="text-center text-xs text-slate-400">Current game points: ${state.points[0]}–${state.points[1]}${winner ? ` · Match won by ${winner}` : ''}</div>`;
+            } else if (sport === 'tennis') {
+                state.sets ||= [0,0]; state.games ||= [0,0]; state.points ||= [0,0]; state.tiebreak ||= [0,0]; state.inTiebreak ||= false; state.server ||= 'A'; state.complete ||= false;
+                f.scoreA = state.sets[0]; f.scoreB = state.sets[1]; setLiveScore(f);
+                const pointLabel = (own, other) => own >= 3 && other >= 3 ? (own === other ? '40' : own > other ? 'AD' : '40') : ['0','15','30','40'][Math.min(own,3)];
+                const points = state.inTiebreak ? `${state.tiebreak[0]}–${state.tiebreak[1]} (tiebreak)` : `${pointLabel(state.points[0],state.points[1])}–${pointLabel(state.points[1],state.points[0])}`;
+                const winner = state.complete ? (state.sets[0] > state.sets[1] ? sideName('A') : sideName('B')) : '';
+                panel.innerHTML = `<div class="text-center text-sm text-slate-300">Sets ${state.sets[0]}–${state.sets[1]} · Games ${state.games[0]}–${state.games[1]} · Points ${points}</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
+                    <div class="grid grid-cols-2 gap-3"><button ${state.complete?'disabled':''} onclick="scoreTennisPoint('A')" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('A')}</button><button ${state.complete?'disabled':''} onclick="scoreTennisPoint('B')" class="rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('B')}</button></div><div class="text-center text-xs text-slate-400">${winner ? `Match won by ${winner}` : 'Best of ' + (parseInt(db.tournament?.sportRules?.bestOf) || 3) + ' sets'}</div>`;
+            } else if (sport === 'basketball') {
+                state.quarter ||= 1; state.fouls ||= [0,0]; state.complete ||= false;
+                setLiveScore(f);
+                const periods = parseInt(db.tournament?.sportRules?.periodCount) || 4;
+                const periodName = periods === 2 ? 'Half' : 'Quarter';
+                panel.innerHTML = `<div class="text-center text-sm text-slate-300">${state.complete ? 'Game complete' : `${periodName} ${state.quarter} of ${periods}`} · Team fouls ${state.fouls[0]}–${state.fouls[1]}</div>
+                    <div class="grid grid-cols-2 gap-3">${['A','B'].map((side,i)=>`<div class="rounded-xl bg-slate-950 p-3 text-center"><div class="font-bold mb-2">${sideName(side)}</div><div class="grid grid-cols-3 gap-2"><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',1)" class="rounded-lg bg-slate-800 py-2">+1</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',2)" class="rounded-lg bg-slate-800 py-2">+2</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',3)" class="rounded-lg bg-slate-800 py-2">+3</button></div><button ${state.complete?'disabled':''} onclick="addBasketballFoul('${side}')" class="mt-2 text-xs text-amber-300">+ Team foul</button></div>`).join('')}</div>
+                    <div class="text-center"><button ${state.complete?'disabled':''} onclick="nextBasketballPeriod()" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold">${state.quarter < periods ? `End ${periodName.toLowerCase()} / start next` : 'End game'}</button></div>`;
+            } else if (sport === 'cricket') {
+                renderCricketControls(f, state, panel);
+            }
+        }
+
+        function cricketStateFor(f) {
+            const state = f.sportState || (f.sportState = {});
+            const teams = matchTeams(f);
+            if (!state.innings) {
+                state.innings = 1; state.battingSide = 'A'; state.runs = 0; state.wickets = 0; state.legalBalls = 0;
+                state.strikerId = cricketRoster(teams.A)[0]?.id || ''; state.nonStrikerId = cricketRoster(teams.A)[1]?.id || '';
+                state.bowlerId = cricketRoster(teams.B)[0]?.id || ''; state.dismissedIds = []; state.history = [];
+                state.awaitingBowler = false; state.awaitingBatter = false; state.complete = false;
+            }
+            return state;
+        }
+        function cricketRoster(team) { return (team?.players || []).slice(0, parseInt(db.tournament?.teamSize) || 11); }
+        function renderCricketControls(f, state, panel) {
+            const teams = matchTeams(f);
+            const batTeam = teams[state.battingSide];
+            const bowlSide = state.battingSide === 'A' ? 'B' : 'A';
+            const bowlTeam = teams[bowlSide];
+            const batters = cricketRoster(batTeam);
+            const bowlers = cricketRoster(bowlTeam);
+            const options = (players, selected, excluded=[]) => players.filter(p => !excluded.includes(p.id)).map(p => `<option value="${p.id}" ${p.id===selected?'selected':''}>${p.name}</option>`).join('');
+            const over = `${Math.floor(state.legalBalls/6)}.${state.legalBalls%6}`;
+            const target = state.innings === 2 ? ` · Target ${f[`score${state.battingSide==='A'?'B':'A'}`]+1}` : '';
+            f[`score${state.battingSide}`] = state.runs;
+            setLiveScore(f);
+            const insufficient = batters.length < 2 || bowlers.length < 2;
+            const buttonsDisabled = state.complete || state.awaitingBowler || state.awaitingBatter || insufficient;
+            let prompts = '';
+            if (state.awaitingBatter) prompts += `<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3"><p class="text-sm text-amber-200 mb-2">Wicket. Choose the incoming batter.</p><select id="cricketIncomingBatter" class="${fieldClass}">${options(batters, '', [state.strikerId,state.nonStrikerId,...(state.dismissedIds||[])])}</select><button onclick="confirmCricketBatter()" class="mt-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold">Confirm batter</button></div>`;
+            if (state.awaitingBowler) prompts += `<div class="rounded-xl border border-blue-500/40 bg-blue-500/10 p-3"><p class="text-sm text-blue-200 mb-2">${state.innings===2&&state.legalBalls===0?'New innings. Choose the opening bowler.':'Over complete. Strike has switched. Choose a new bowler to continue.'}</p><select id="cricketNextBowler" class="${fieldClass}">${options(bowlers, '', [state.bowlerId])}</select><button onclick="confirmCricketBowler()" class="mt-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold">Start next over</button></div>`;
+            const endMessage = state.complete ? 'Innings complete. Final score is ready.' : '';
+            const battingFirstPicker = state.innings === 1 && state.legalBalls === 0 && state.runs === 0 ? `<label class="block text-xs text-slate-400">Batting first<select onchange="setCricketBattingFirst(this.value)" class="${fieldClass}"><option value="A" ${state.battingSide==='A'?'selected':''}>${teams.A?.name || 'Team A'}</option><option value="B" ${state.battingSide==='B'?'selected':''}>${teams.B?.name || 'Team B'}</option></select></label>` : '';
+            panel.innerHTML = `<div class="text-center text-sm font-bold text-white">Innings ${state.innings} · ${batTeam?.name || 'Batting team'} ${state.runs}/${state.wickets} · Overs ${over}/${db.tournament?.sportRules?.overs || 20}${target}</div>
+                ${battingFirstPicker}
+                ${state.message ? `<div class="text-center text-xs text-emerald-300">${state.message}</div>` : ''}
+                <div class="grid grid-cols-3 gap-2 text-xs"><label>Striker<select onchange="setCricketPlayer('strikerId',this.value)" class="${fieldClass}">${options(batters,state.strikerId)}</select></label><label>Non-striker<select onchange="setCricketPlayer('nonStrikerId',this.value)" class="${fieldClass}">${options(batters,state.nonStrikerId,[state.strikerId])}</select></label><label>Bowler<select onchange="setCricketPlayer('bowlerId',this.value)" class="${fieldClass}">${options(bowlers,state.bowlerId)}</select></label></div>
+                ${insufficient ? '<p class="text-center text-xs text-rose-300">Add at least two players to each team before scoring cricket.</p>' : ''}${prompts}
+                ${endMessage ? `<p class="text-center text-xs text-emerald-300">${endMessage}</p>` : ''}
+                <div class="grid grid-cols-4 gap-2">${[0,1,2,3,4,5,6].map(n=>`<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('runs',${n})" class="rounded-lg bg-slate-800 py-2 font-bold disabled:opacity-40">+${n}</button>`).join('')}<button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wide')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">Wide +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('noball')" class="rounded-lg bg-amber-900 py-2 text-xs font-bold disabled:opacity-40">No-ball +1</button><button ${buttonsDisabled?'disabled':''} onclick="recordCricketDelivery('wicket')" class="rounded-lg bg-rose-900 py-2 text-xs font-bold disabled:opacity-40">Wicket</button><button ${(state.history||[]).length?'':'disabled'} onclick="undoCricketDelivery()" class="rounded-lg bg-slate-700 py-2 text-xs disabled:opacity-40">Undo ball</button></div>`;
+        }
+
+        async function saveLiveSportMatch(f) {
+            setLiveScore(f);
+            renderSportMatchControls(f);
+            await saveStateToCloud();
+            renderFixtures();
+        }
+        window.scoreBadmintonPoint = async side => {
+            const f = db.fixtures.find(x=>x.id===currentActiveMatchId); if (!f) return;
+            const s = f.sportState, idx = side==='A'?0:1; if (s.complete) return;
+            s.points[idx]++;
+            const needed = Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1;
+            s.server=side;
+            if ((s.points[idx]>=21 && s.points[idx]-s.points[1-idx]>=2) || s.points[idx]>=30) {
+                s.games[idx]++; s.points=[0,0]; if (s.games[idx]>=needed) s.complete=true;
+            }
+            f.scoreA=s.games[0]; f.scoreB=s.games[1]; await saveLiveSportMatch(f);
+        };
+        function tennisAwardSet(f, winner) {
+            const s=f.sportState; if(s.inTiebreak)s.server=s.tiebreakServer==='A'?'B':'A'; s.sets[winner]++; s.games=[0,0]; s.points=[0,0]; s.tiebreak=[0,0]; s.inTiebreak=false;
+            const needed=Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1; if(s.sets[winner]>=needed)s.complete=true;
+        }
+        window.scoreTennisPoint = async side => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; if(s.complete)return; const i=side==='A'?0:1;
+            if(s.inTiebreak){
+                s.tiebreak[i]++; const total=s.tiebreak[0]+s.tiebreak[1]; if(total%2===1)s.server=s.server==='A'?'B':'A';
+                if(s.tiebreak[i]>=7 && s.tiebreak[i]-s.tiebreak[1-i]>=2){s.games[i]++; tennisAwardSet(f,i);}
+            } else {
+                s.points[i]++;
+                if(s.points[i]>=4 && s.points[i]-s.points[1-i]>=2){s.games[i]++;s.points=[0,0];s.server=s.server==='A'?'B':'A';
+                    if((s.games[i]>=6 && s.games[i]-s.games[1-i]>=2) || (s.games[i]===7 && s.games[1-i]===5)) tennisAwardSet(f,i);
+                    else if(s.games[0]===6 && s.games[1]===6){s.inTiebreak=true;s.tiebreakServer=s.server;}
+                }
+            }
+            f.scoreA=s.sets[0]; f.scoreB=s.sets[1]; await saveLiveSportMatch(f);
+        };
+        window.scoreBasketball = async (side, points) => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f||f.sportState.complete)return;
+            f[`score${side}`]=(parseInt(f[`score${side}`])||0)+points; await saveLiveSportMatch(f);
+        };
+        window.addBasketballFoul = async side => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; s.fouls[side==='A'?0:1]++; await saveLiveSportMatch(f);
+        };
+        window.nextBasketballPeriod = async () => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; const periods=parseInt(db.tournament?.sportRules?.periodCount)||4;
+            if(s.quarter>=periods)s.complete=true; else {s.quarter++;s.fouls=[0,0];matchTimeRemaining=(parseInt(db.tournament?.sportRules?.periodMinutes)||10)*60;updateTimerDisplay();}
+            await saveLiveSportMatch(f);
+        };
+        window.setCricketPlayer = (key,id) => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; f.sportState[key]=id; saveLiveSportMatch(f);
+        };
+        window.setCricketBattingFirst = async side => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const s=cricketStateFor(f);if(s.innings!==1||s.legalBalls||s.runs)return;
+            s.firstBattingSide=side;s.battingSide=side;const teams=matchTeams(f), batters=cricketRoster(teams[side]),bowlers=cricketRoster(teams[side==='A'?'B':'A']);
+            s.strikerId=batters[0]?.id||'';s.nonStrikerId=batters[1]?.id||'';s.bowlerId=bowlers[0]?.id||'';await saveLiveSportMatch(f);
+        };
+        function cricketCloseInnings(f,s) {
+            const battingSide=s.battingSide, teams=matchTeams(f); f[`score${battingSide}`]=s.runs;
+            if(s.innings===1){
+                s.firstInningsScore=s.runs;s.innings=2;s.battingSide=battingSide==='A'?'B':'A';s.runs=0;s.wickets=0;s.legalBalls=0;s.dismissedIds=[];
+                const batters=cricketRoster(teams[s.battingSide]), bowlers=cricketRoster(teams[s.battingSide==='A'?'B':'A']);
+                s.strikerId=batters[0]?.id||'';s.nonStrikerId=batters[1]?.id||'';s.lastBowlerId=s.bowlerId;s.bowlerId=bowlers[0]?.id||'';
+                s.awaitingBatter=false;s.awaitingBowler=bowlers.length>1;s.message='First innings complete. Second innings begins.';
+                f[`score${s.battingSide}`]=0;
+            } else {
+                const battingPlayers=cricketRoster(teams[s.battingSide]), otherSide=s.battingSide==='A'?'B':'A';
+                s.complete=true;f.played=true;
+                s.message=s.runs>s.firstInningsScore?`${teamsName(f,s.battingSide)} wins by ${Math.max(1,battingPlayers.length-1-s.wickets)} wickets.`:s.runs===s.firstInningsScore?'Match tied.':`${teamsName(f,otherSide)} wins by ${s.firstInningsScore-s.runs} runs.`;
+            }
+        }
+        function teamsName(f,side){return matchTeams(f)[side]?.name||`Team ${side}`;}
+        window.recordCricketDelivery = async (type,runs=0) => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const s=cricketStateFor(f);if(s.complete||s.awaitingBowler||s.awaitingBatter)return;
+            const previous=JSON.parse(JSON.stringify(s));previous.history=[];s.history||=[];s.history.push(previous);if(s.history.length>30)s.history.shift();
+            const side=s.battingSide, striker=s.strikerId, legal=type!=='wide'&&type!=='noball';
+            if(type==='runs')s.runs+=runs;else if(type==='wide'||type==='noball')s.runs+=1;else if(type==='wicket'){s.wickets++;s.dismissedIds.push(striker);s.awaitingBatter=true;}
+            if(type==='runs'&&runs%2===1){const temp=s.strikerId;s.strikerId=s.nonStrikerId;s.nonStrikerId=temp;}
+            if(legal)s.legalBalls++;
+            const battingTeam=matchTeams(f)[side], maxWickets=Math.max(1,cricketRoster(battingTeam).length-1), maxOvers=parseInt(db.tournament?.sportRules?.overs)||20;
+            f[`score${side}`]=s.runs;
+            const targetReached=s.innings===2 && s.runs>s.firstInningsScore;
+            if(targetReached){const batters=cricketRoster(matchTeams(f)[side]);s.complete=true;f.played=true;s.message=`${teamsName(f,side)} wins by ${Math.max(1,batters.length-1-s.wickets)} wickets.`;}
+            else if(s.wickets>=maxWickets || s.legalBalls>=maxOvers*6) cricketCloseInnings(f,s);
+            else if(legal&&s.legalBalls%6===0){const temp=s.strikerId;s.strikerId=s.nonStrikerId;s.nonStrikerId=temp;s.lastBowlerId=s.bowlerId;s.awaitingBowler=true;s.message='Over complete. Choose the next bowler.';}
+            await saveLiveSportMatch(f);
+        };
+        window.confirmCricketBatter = async () => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const id=document.getElementById('cricketIncomingBatter')?.value;if(!id)return alert('Add another batter to this team before continuing.');
+            f.sportState.strikerId=id;f.sportState.awaitingBatter=false;f.sportState.message='New batter is in.';await saveLiveSportMatch(f);
+        };
+        window.confirmCricketBowler = async () => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const id=document.getElementById('cricketNextBowler')?.value;if(!id)return alert('Add another bowler to the other team before continuing.');
+            f.sportState.bowlerId=id;f.sportState.awaitingBowler=false;f.sportState.message='Next over started.';await saveLiveSportMatch(f);
+        };
+        window.undoCricketDelivery = async () => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const history=f.sportState?.history||[];if(!history.length)return;
+            const previous=history.pop();f.sportState={...previous,history};f.played=false;f.scoreA=f.sportState.battingSide==='A'?f.sportState.runs:(f.sportState.firstInningsScore||f.scoreA||0);f.scoreB=f.sportState.battingSide==='B'?f.sportState.runs:(f.scoreB||0);await saveLiveSportMatch(f);
+        };
+
         window.openMatchCenter = (matchId) => {
             if (!requireAdmin()) return;
             currentActiveMatchId = matchId;
@@ -907,9 +1183,20 @@
             document.getElementById('scoreA').textContent = f.scoreA;
             document.getElementById('scoreB').textContent = f.scoreB;
 
-            matchTimeRemaining = (db.tournament?.duration || 10) * 60;
+            const sport = currentSport();
+            document.getElementById('matchCenterTitle').textContent = `Live ${sport[0].toUpperCase()+sport.slice(1)} Match Center`;
+            if (sport === 'cricket') cricketStateFor(f);
+            if (sport === 'badminton') f.sportState ||= { games: [0,0], points: [0,0], complete: false };
+            if (sport === 'tennis') f.sportState ||= { sets: [0,0], games: [0,0], points: [0,0], tiebreak: [0,0], inTiebreak: false, server: 'A', complete: false };
+            if (sport === 'basketball') f.sportState ||= { quarter: 1, fouls: [0,0], complete: false };
+            document.getElementById('footballTimerControls').classList.toggle('hidden', sport !== 'football' && sport !== 'basketball');
+            document.getElementById('matchTimerDisplay').classList.toggle('hidden', sport !== 'football' && sport !== 'basketball');
+            document.getElementById('footballScoreControls').classList.toggle('hidden', sport !== 'football');
+            matchTimeRemaining = (sport === 'basketball' ? (db.tournament?.sportRules?.periodMinutes || 10) : (db.tournament?.duration || 10)) * 60;
             updateTimerDisplay();
+            renderSportMatchControls(f);
             openModal('modalMatchCenter');
+            if (sport !== 'football') saveStateToCloud();
         };
 
         function updateTimerDisplay() {
@@ -944,7 +1231,7 @@
 
         window.resetTimer = () => {
             window.pauseTimer();
-            matchTimeRemaining = (db.tournament?.duration || 10) * 60;
+            matchTimeRemaining = ((currentSport() === 'basketball' ? db.tournament?.sportRules?.periodMinutes : db.tournament?.duration) || 10) * 60;
             updateTimerDisplay();
         };
 
@@ -991,7 +1278,7 @@
             if (!requireAdmin()) return;
             window.pauseTimer();
             const f = db.fixtures.find(x => x.id === currentActiveMatchId);
-            if (f) f.played = true;
+            if (f) { f.played = true; if (currentSport() !== 'football' && f.sportState) f.sportState.complete = true; }
             await saveStateToCloud();
             closeModal('modalMatchCenter');
         };
