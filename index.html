@@ -107,7 +107,7 @@
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Teams Registered</span>
+                        <span id="dashParticipantLabel" class="text-xs font-bold uppercase tracking-wider">Teams Registered</span>
                         <i class="fa-solid fa-users text-blue-500"></i>
                     </div>
                     <div id="dashTeamCount" class="text-3xl font-extrabold text-white">0</div>
@@ -136,8 +136,8 @@
                         <div class="text-xs text-slate-400">Start a fresh tournament with its own link.</div>
                     </button>
                     <button onclick="switchTab('teams'); openAddTeamModal();" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
-                        <div class="text-blue-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Add Teams &rarr;</div>
-                        <div class="text-xs text-slate-400">Add teams or entries and their players.</div>
+                        <div id="quickAddEntryTitle" class="text-blue-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Add Teams &rarr;</div>
+                        <div id="quickAddEntryDescription" class="text-xs text-slate-400">Add teams or entries and their players.</div>
                     </button>
                     <button id="quickAutoBalance" onclick="openAutoGenerateModal()" class="football-only p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
                         <div class="text-purple-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Auto-Balance Teams &rarr;</div>
@@ -156,8 +156,8 @@
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <button onclick="switchTab('teams')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
-                        <div class="text-blue-400 font-bold mb-1">View Teams & Rosters &rarr;</div>
-                        <div class="text-xs text-slate-400">See participants and their rosters.</div>
+                        <div id="viewerParticipantsTitle" class="text-blue-400 font-bold mb-1">View Teams & Rosters &rarr;</div>
+                        <div id="viewerParticipantsDescription" class="text-xs text-slate-400">See participants and their rosters.</div>
                     </button>
                     <button onclick="switchTab('standings')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
                         <div class="text-emerald-400 font-bold mb-1">Live Standings &rarr;</div>
@@ -175,15 +175,15 @@
         <div id="tab-teams" class="tab-content hidden space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
                 <div>
-                    <h2 class="text-lg font-bold text-white">Teams & Roster Management</h2>
+                    <h2 id="teamsTabTitle" class="text-lg font-bold text-white">Teams & Roster Management</h2>
                     <p id="teamsTabDescription" class="text-xs text-slate-400">View registered teams and players.</p>
                 </div>
                 <div class="admin-only flex flex-wrap gap-2">
-                    <button onclick="openAutoGenerateModal()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <button id="autoGenerateTeamsButton" onclick="openAutoGenerateModal()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-scale-balanced"></i> Auto-Generate Fair Teams
                     </button>
                     <button onclick="openAddTeamModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-user-plus"></i> Add Team
+                        <i class="fa-solid fa-user-plus"></i> <span id="addTeamButtonLabel">Add Team</span>
                     </button>
                 </div>
             </div>
@@ -330,7 +330,7 @@
                 <label id="teamEntryNameLabel" class="block text-xs font-semibold text-slate-400 mb-1">Team Name</label>
                 <input type="text" id="inputTeamName" placeholder="e.g. FC Dynamo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
             </div>
-            <div>
+            <div id="teamColorField">
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Kit Color</label>
                 <select id="inputTeamColor" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
                     <option value="bg-emerald-500">Emerald Green</option>
@@ -341,13 +341,13 @@
                     <option value="bg-cyan-500">Cyan Sky</option>
                 </select>
             </div>
-            <div>
+            <div id="teamRosterField">
                 <label id="teamRosterLabel" class="block text-xs font-semibold text-slate-400 mb-1">Players (one name per player)</label>
                 <textarea id="inputTeamRosterText" rows="3" placeholder="Player 1, Player 2, Player 3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modalAddTeam')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
-                <button onclick="saveNewTeam()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl cursor-pointer">Save Team</button>
+                <button id="saveTeamButton" onclick="saveNewTeam()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl cursor-pointer">Save Team</button>
             </div>
         </div>
     </div>
@@ -618,15 +618,15 @@
         function refreshUI() {
             const sport = db.tournament?.sport || 'football';
             document.getElementById('headerTournamentName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${db.tournament?.name || "PitchMaster Cup"}`;
-            const format = sport === 'badminton' || sport === 'tennis' ? (db.tournament?.entryFormat || 'singles') : sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs` : sport === 'basketball' ? `${db.tournament?.entryFormat || '5'}x${db.tournament?.entryFormat || '5'}` : `${db.tournament?.teamSize || 5}v${db.tournament?.teamSize || 5}`;
+            const format = sport === 'badminton' || sport === 'tennis' ? 'Singles' : sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs` : sport === 'basketball' ? `${db.tournament?.entryFormat || '5'}x${db.tournament?.entryFormat || '5'}` : `${db.tournament?.teamSize || 5}v${db.tournament?.teamSize || 5}`;
             document.getElementById('dashFormatName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${format} · ${(db.tournament?.format || 'league').toUpperCase()}`;
             document.getElementById('dashFormatDesc').textContent = sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs per innings.` : sport === 'basketball' ? `${db.tournament?.sportRules?.periodCount || 4} periods · ${db.tournament?.sportRules?.periodMinutes || 10} minutes each.` : sport === 'badminton' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} games to 21 points.` : sport === 'tennis' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} sets.` : `Match duration: ${db.tournament?.duration || 10} mins per half.`;
             document.querySelectorAll('.football-only').forEach(el => el.classList.toggle('hidden', sport !== 'football'));
             document.getElementById('nav-stats').classList.remove('hidden');
             document.getElementById('viewerStatsLink').classList.remove('hidden');
             document.getElementById('viewerStatsLink').querySelector('div').textContent = sport === 'cricket' ? 'Cricket Leaders →' : sport === 'basketball' ? 'Basketball Stats →' : sport === 'badminton' ? 'Badminton Stats →' : sport === 'tennis' ? 'Tennis Stats →' : 'Player Stats →';
-            document.getElementById('viewerStatsLink').querySelectorAll('div')[1].textContent = sport === 'cricket' ? 'Top run scorers and wicket takers.' : sport === 'basketball' ? 'Player points and personal fouls.' : sport === 'badminton' ? 'Rally points and match wins.' : sport === 'tennis' ? 'Points and match wins.' : 'Top scorers and goalkeeper saves.';
-            document.getElementById('teamsTabDescription').textContent = sport === 'badminton' || sport === 'tennis' ? `Manage ${db.tournament?.entryFormat || 'singles'} entries and player names.` : 'Manage teams and registered players.';
+            document.getElementById('viewerStatsLink').querySelectorAll('div')[1].textContent = sport === 'cricket' ? 'Top run scorers and wicket takers.' : sport === 'basketball' ? 'Player points and personal fouls.' : sport === 'badminton' ? 'Rally points, games and match wins by player.' : sport === 'tennis' ? 'Points, games, sets and match wins by player.' : 'Top scorers and goalkeeper saves.';
+            document.getElementById('teamsTabDescription').textContent = sport === 'badminton' || sport === 'tennis' ? 'Manage individual player entries.' : 'Manage teams and registered players.';
             const matchCenterCopy = {
                 football: ['Match Timer →', 'Goals, scorers, assists and match time.'],
                 badminton: ['Rally Scoreboard →', 'Games, points and serving side.'],
@@ -727,7 +727,7 @@
         window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
         window.openNewTournamentModal = () => { if (requireAdmin()) openModal('modalNewTournament'); };
-        window.openAddTeamModal = () => { if (requireAdmin()) openModal('modalAddTeam'); };
+        window.openAddTeamModal = () => { if (requireAdmin()) { updateTeamEntryLabels(); document.getElementById('inputTeamName').value=''; document.getElementById('inputTeamRosterText').value=''; openModal('modalAddTeam'); } };
         window.openAutoGenerateModal = () => { if (requireAdmin()) openModal('modalAutoGenerate'); };
 
         const fieldClass = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500';
@@ -739,8 +739,8 @@
             const footballFields = document.getElementById('footballSetupFields');
             const options = {
                 football: { label: 'Players per side', values: [['2','2v2'],['3','3v3'],['4','4v4'],['5','5v5'],['6','6v6'],['7','7v7']] },
-                badminton: { label: 'Match type', values: [['singles','Singles'],['doubles','Doubles']] },
-                tennis: { label: 'Match type', values: [['singles','Singles'],['doubles','Doubles']] },
+                badminton: { label: 'Match type', values: [['singles','Singles']] },
+                tennis: { label: 'Match type', values: [['singles','Singles']] },
                 basketball: { label: 'Players on court', values: [['3','3x3'],['5','5x5']] },
                 cricket: { label: 'Players per team', values: [['5','5 players'],['6','6 players'],['7','7 players'],['8','8 players'],['9','9 players'],['10','10 players'],['11','11 players']] }
             }[sport];
@@ -766,12 +766,28 @@
 
         function updateTeamEntryLabels() {
             const sport = db.tournament?.sport || 'football';
-            const entryLabel = sport === 'badminton' || sport === 'tennis' ? 'Player / Pair Name' : sport === 'cricket' ? 'Team Name' : 'Team Name';
-            document.getElementById('addTeamModalTitle').lastChild.textContent = ` Add ${sport === 'badminton' || sport === 'tennis' ? 'Player / Pair' : 'Team'}`;
+            const racket = sport === 'badminton' || sport === 'tennis';
+            const singles = racket;
+            const entryLabel = singles ? 'Player Name' : sport === 'badminton' || sport === 'tennis' ? 'Pair Name' : 'Team Name';
+            document.getElementById('addTeamModalTitle').lastChild.textContent = ` Add ${singles ? 'Player' : sport === 'badminton' || sport === 'tennis' ? 'Pair' : 'Team'}`;
             document.getElementById('teamEntryNameLabel').textContent = entryLabel;
             document.getElementById('teamRosterLabel').textContent = sport === 'football' ? 'Squad / Players (optional skill in parentheses)' : 'Players (one name per player)';
-            document.getElementById('inputTeamName').placeholder = sport === 'badminton' || sport === 'tennis' ? 'e.g. Alex / Sam' : sport === 'cricket' ? 'e.g. Riverside XI' : sport === 'basketball' ? 'e.g. City Hoopers' : 'e.g. Team Blue';
+            document.getElementById('inputTeamName').placeholder = singles ? 'e.g. Alex Smith' : sport === 'badminton' || sport === 'tennis' ? 'e.g. Alex / Sam' : sport === 'cricket' ? 'e.g. Riverside XI' : sport === 'basketball' ? 'e.g. City Hoopers' : 'e.g. Team Blue';
             document.getElementById('inputTeamRosterText').placeholder = sport === 'football' ? 'Player A (9), Player B (8)' : 'Player A, Player B, Player C';
+            document.getElementById('teamRosterField').classList.toggle('hidden', singles);
+            document.getElementById('teamColorField').classList.toggle('hidden', racket);
+            document.getElementById('addTeamButtonLabel').textContent = singles ? 'Add Player' : 'Add Team';
+            document.getElementById('saveTeamButton').textContent = singles ? 'Save Player' : 'Save Team';
+            document.getElementById('autoGenerateTeamsButton').classList.toggle('hidden', racket);
+            document.getElementById('teamsTabTitle').textContent = racket ? 'Players & Match Entries' : 'Teams & Roster Management';
+            document.getElementById('teamsTabDescription').textContent = racket ? 'Manage individual player entries.' : 'Manage teams and registered players.';
+            const navTeams = document.getElementById('nav-teams');
+            navTeams.lastChild.textContent = racket ? ' Players & Entries' : ' Teams & Players';
+            document.getElementById('dashParticipantLabel').textContent = racket ? 'Players Registered' : 'Teams Registered';
+            document.getElementById('quickAddEntryTitle').textContent = racket ? 'Add Players →' : 'Add Teams →';
+            document.getElementById('quickAddEntryDescription').textContent = racket ? 'Register individual players for this tournament.' : 'Add teams or entries and their players.';
+            document.getElementById('viewerParticipantsTitle').textContent = racket ? 'View Players →' : 'View Teams & Rosters →';
+            document.getElementById('viewerParticipantsDescription').textContent = racket ? 'See individual player entries.' : 'See participants and their rosters.';
         }
 
         window.saveNewTournament = async () => {
@@ -779,7 +795,7 @@
             const cupName = document.getElementById('inputCupName').value.trim() || 'Tournament Cup';
             const newCupId = 'cup_' + Math.random().toString(36).substr(2, 7);
             const sport = document.getElementById('inputSport').value;
-            const entryFormat = document.getElementById('inputEntryFormat').value;
+            const entryFormat = sport === 'badminton' || sport === 'tennis' ? 'singles' : document.getElementById('inputEntryFormat').value;
             const sportRules = {};
             if (sport === 'badminton' || sport === 'tennis') sportRules.bestOf = parseInt(document.getElementById('inputBestOf').value);
             if (sport === 'basketball') {
@@ -843,13 +859,16 @@
 
         window.saveNewTeam = async () => {
             if (!requireAdmin() || !activeCupId) return;
-            const name = document.getElementById('inputTeamName').value.trim();
-            if (!name) return alert('Please enter a team name');
+            let name = document.getElementById('inputTeamName').value.trim();
+            const sport = currentSport(), racket = sport === 'badminton' || sport === 'tennis';
+            const singles = racket;
             const color = document.getElementById('inputTeamColor').value;
             const rosterText = document.getElementById('inputTeamRosterText').value;
-            
             let players = [];
-            if (rosterText) {
+            if (racket && singles) {
+                if (!name) return alert('Please enter a player name.');
+            } else if (!name) return alert('Please enter a team name');
+            if (rosterText && !racket) {
                 rosterText.split(/[\n,]+/).forEach(p => {
                     const trimmed = p.trim();
                     if (trimmed) {
@@ -866,6 +885,7 @@
             }
 
             if (!db.teams) db.teams = [];
+            if (!db.teams) db.teams=[];
             db.teams.push({ id: 't_' + Math.random().toString(36).substr(2, 6), name, color, players });
             await saveStateToCloud();
             closeModal('modalAddTeam');
@@ -926,22 +946,23 @@
         function renderTeams() {
             const grid = document.getElementById('teamsGrid');
             if (!db.teams || db.teams.length === 0) {
-                grid.innerHTML = `<div class="col-span-2 text-center py-10 text-slate-500 text-sm">No teams registered yet.</div>`;
+                const racket = currentSport()==='badminton'||currentSport()==='tennis';
+                grid.innerHTML = `<div class="col-span-2 text-center py-10 text-slate-500 text-sm">${racket ? 'No players entered yet.' : 'No teams registered yet.'}</div>`;
                 return;
             }
             grid.innerHTML = db.teams.map(t => `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-4 h-4 rounded-full ${t.color}"></div>
+                            ${currentSport()==='badminton'||currentSport()==='tennis'?'<i class="fa-solid fa-user text-emerald-400"></i>':`<div class="w-4 h-4 rounded-full ${t.color}"></div>`}
                             <h3 class="font-bold text-white">${t.name}</h3>
                         </div>
                         <button onclick="deleteTeam('${t.id}')" class="admin-only text-slate-500 hover:text-rose-400 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${currentSport()!=='badminton'&&currentSport()!=='tennis'?`<div class="flex flex-wrap gap-1.5 pt-1">
                         ${(t.players || []).map(p => `<span class="bg-slate-950 border border-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg">${p.name} ${currentSport()==='football'?`<span class="text-emerald-400 text-[10px]">★${p.skill||7}</span>`:''}</span>`).join('')}
                         ${(!t.players || t.players.length === 0) ? '<span class="text-xs text-slate-500 italic">No players added yet</span>' : ''}
-                    </div>
+                    </div>`:''}
                     ${currentSport()==='cricket' ? `<button onclick="openEditPlayers('${t.id}')" class="admin-only rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-bold text-emerald-300">Edit players</button>` : ''}
                 </div>
             `).join('');
@@ -1042,6 +1063,7 @@
             const state = f.sportState || (f.sportState = {});
             state.activePlayer ||= {};
             const saved = state.activePlayer[side] || players[0]?.id || '';
+            if (currentSport()==='badminton'||currentSport()==='tennis') return `<div class="text-left text-[10px] text-slate-400">Player: ${team?.name || 'Entry'}</div>`;
             if (!players.length) return `<div class="text-[10px] text-slate-500">No player roster · stats count for ${team?.name || 'team'}</div>`;
             return `<label class="block text-left text-[10px] text-slate-400">Scoring player<select id="${selectId}" onchange="setSportScorer('${side}',this.value)" class="${fieldClass} mt-1">${players.map(p=>`<option value="${p.id}" ${p.id===saved?'selected':''}>${p.name}</option>`).join('')}</select></label>`;
         }
@@ -1058,6 +1080,7 @@
         function sportTeamStat(f, side, metric) {
             const team = matchTeams(f)[side];
             const players = team?.players || [];
+            if (currentSport()==='badminton'||currentSport()==='tennis') { sportStatFor(f,side,'',metric); return; }
             if (players.length) players.forEach(p=>sportStatFor(f,side,p.id,metric));
             else sportStatFor(f,side,'',metric);
         }
@@ -1070,7 +1093,7 @@
             const rows=Object.values(f.sportState?.playerStats || {});
             return metrics.map(([key,label])=>{
                 const ranked=rows.filter(p=>(p[key]||0)>0).sort((a,b)=>(b[key]||0)-(a[key]||0));
-                return `<div class="mb-2"><div class="mb-1 text-[10px] font-semibold uppercase text-slate-500">${label}</div>${ranked.length?ranked.map(p=>`<div class="flex items-center justify-between gap-2 py-1 text-xs"><span class="truncate text-slate-300">${p.name} <span class="text-slate-600">· ${p.teamName}</span></span><span class="font-black text-white">${p[key]}</span></div>`).join(''):'<div class="text-[10px] text-slate-600">No stats recorded</div>'}</div>`;
+                return `<div class="mb-2"><div class="mb-1 text-[10px] font-semibold uppercase text-slate-500">${label}</div>${ranked.length?ranked.map(p=>`<div class="flex items-center justify-between gap-2 py-1 text-xs"><span class="truncate text-slate-300">${p.name}${p.teamName&&p.teamName!==p.name?` <span class="text-slate-600">· ${p.teamName}</span>`:''}</span><span class="font-black text-white">${p[key]}</span></div>`).join(''):'<div class="text-[10px] text-slate-600">No stats recorded</div>'}</div>`;
             }).join('');
         }
         function aggregateSportStats() {
@@ -1109,13 +1132,14 @@
                     <div class="grid grid-cols-2 gap-3"><div>${sportScorerMarkup(f,'A','badmintonPlayerA')}<button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('A')" class="mt-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('A')}</button></div><div>${sportScorerMarkup(f,'B','badmintonPlayerB')}<button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('B')" class="mt-2 w-full rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('B')}</button></div></div>
                     <div class="text-center text-xs text-slate-400">Current game points: ${state.points[0]}–${state.points[1]}${winner ? ` · Match won by ${winner}` : ''}</div><div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats · points</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Rally points'],['gamesWon','Games won'],['matchesWon','Matches won']])}</div></div>`;
             } else if (sport === 'tennis') {
-                state.sets ||= [0,0]; state.games ||= [0,0]; state.points ||= [0,0]; state.tiebreak ||= [0,0]; state.inTiebreak ||= false; state.server ||= 'A'; state.complete ||= false;
+                state.sets ||= [0,0]; state.games ||= [0,0]; state.points ||= [0,0]; state.tiebreak ||= [0,0]; state.inTiebreak ||= false; state.server ||= 'A'; state.complete ||= false; state.awaitingNextSet ||= false;
                 f.scoreA = state.sets[0]; f.scoreB = state.sets[1]; setLiveScore(f);
                 const pointLabel = (own, other) => own >= 3 && other >= 3 ? (own === other ? '40' : own > other ? 'AD' : '40') : ['0','15','30','40'][Math.min(own,3)];
                 const points = state.inTiebreak ? `${state.tiebreak[0]}–${state.tiebreak[1]} (tiebreak)` : `${pointLabel(state.points[0],state.points[1])}–${pointLabel(state.points[1],state.points[0])}`;
                 const winner = state.complete ? (state.sets[0] > state.sets[1] ? sideName('A') : sideName('B')) : '';
-                panel.innerHTML = `<div class="text-center text-sm text-slate-300">Sets ${state.sets[0]}–${state.sets[1]} · Games ${state.games[0]}–${state.games[1]} · Points ${points}</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
-                    <div class="grid grid-cols-2 gap-3"><div>${sportScorerMarkup(f,'A','tennisPlayerA')}<button ${state.complete?'disabled':''} onclick="scoreTennisPoint('A')" class="mt-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('A')}</button></div><div>${sportScorerMarkup(f,'B','tennisPlayerB')}<button ${state.complete?'disabled':''} onclick="scoreTennisPoint('B')" class="mt-2 w-full rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('B')}</button></div></div><div class="text-center text-xs text-slate-400">${winner ? `Match won by ${winner}` : 'Best of ' + (parseInt(db.tournament?.sportRules?.bestOf) || 3) + ' sets'}</div><div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats · points</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Rally points'],['gamesWon','Games won'],['setsWon','Sets won'],['matchesWon','Matches won']])}</div></div>`;
+                const nextSetLabel = `Set ${state.sets[0]+state.sets[1]+1}`;
+                panel.innerHTML = `<div class="text-center text-sm text-slate-300">${state.complete?'Match complete':state.awaitingNextSet?`Set ${state.sets[0]+state.sets[1]} complete · start the next set`:nextSetLabel} · Sets ${state.sets[0]}–${state.sets[1]} · Games ${state.games[0]}–${state.games[1]} · Points ${points}</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
+                    <div class="grid grid-cols-2 gap-3"><div>${sportScorerMarkup(f,'A','tennisPlayerA')}<button ${(state.complete||state.awaitingNextSet)?'disabled':''} onclick="scoreTennisPoint('A')" class="mt-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('A')}</button></div><div>${sportScorerMarkup(f,'B','tennisPlayerB')}<button ${(state.complete||state.awaitingNextSet)?'disabled':''} onclick="scoreTennisPoint('B')" class="mt-2 w-full rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('B')}</button></div></div>${state.awaitingNextSet?`<button onclick="startNextTennisSet()" class="w-full rounded-xl bg-amber-600 hover:bg-amber-500 px-4 py-3 font-bold text-white">Start next set</button>`:''}<div class="text-center text-xs text-slate-400">${winner ? `Match won by ${winner}` : 'Best of ' + (parseInt(db.tournament?.sportRules?.bestOf) || 3) + ' sets'}</div><div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats · points</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Rally points'],['gamesWon','Games won'],['setsWon','Sets won'],['matchesWon','Matches won']])}</div></div>`;
             } else if (sport === 'basketball') {
                 state.quarter ||= 1; state.fouls ||= [0,0]; state.complete ||= false;
                 setLiveScore(f);
@@ -1219,24 +1243,24 @@
         window.scoreBadmintonPoint = async side => {
             const f = db.fixtures.find(x=>x.id===currentActiveMatchId); if (!f) return;
             const s = f.sportState, idx = side==='A'?0:1; if (s.complete) return;
-            const team=matchTeams(f)[side], playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';
+            const team=matchTeams(f)[side], playerId='';
             sportStatFor(f,side,playerId,'points');
             s.points[idx]++;
             const needed = Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1;
             s.server=side;
             if ((s.points[idx]>=21 && s.points[idx]-s.points[1-idx]>=2) || s.points[idx]>=30) {
-                s.games[idx]++; sportTeamStat(f,side,'gamesWon'); s.points=[0,0]; if (s.games[idx]>=needed) {s.complete=true;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');}
+                s.games[idx]++; sportTeamStat(f,side,'gamesWon'); s.points=[0,0]; if (s.games[idx]>=needed) {s.complete=true;f.played=true;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');}
             }
             f.scoreA=s.games[0]; f.scoreB=s.games[1]; await saveLiveSportMatch(f);
         };
         function tennisAwardSet(f, winner) {
             const s=f.sportState; if(s.inTiebreak)s.server=s.tiebreakServer==='A'?'B':'A'; s.sets[winner]++; s.games=[0,0]; s.points=[0,0]; s.tiebreak=[0,0]; s.inTiebreak=false;
             const side=winner===0?'A':'B';sportTeamStat(f,side,'setsWon');
-            const needed=Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1; if(s.sets[winner]>=needed){s.complete=true;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');}
+            const needed=Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1; if(s.sets[winner]>=needed){s.complete=true;f.played=true;s.awaitingNextSet=false;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');} else s.awaitingNextSet=true;
         }
         window.scoreTennisPoint = async side => {
-            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; if(s.complete)return; const i=side==='A'?0:1;
-            const team=matchTeams(f)[side], playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; if(s.complete||s.awaitingNextSet)return; const i=side==='A'?0:1;
+            const team=matchTeams(f)[side], playerId='';
             sportStatFor(f,side,playerId,'points');
             if(s.inTiebreak){
                 s.tiebreak[i]++; const total=s.tiebreak[0]+s.tiebreak[1]; if(total%2===1)s.server=s.server==='A'?'B':'A';
@@ -1249,6 +1273,10 @@
                 }
             }
             f.scoreA=s.sets[0]; f.scoreB=s.sets[1]; await saveLiveSportMatch(f);
+        };
+        window.startNextTennisSet = async () => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId);if(!f)return;const s=f.sportState;if(!s.awaitingNextSet||s.complete)return;
+            s.awaitingNextSet=false;s.message=`Set ${s.sets[0]+s.sets[1]+1} started.`;await saveLiveSportMatch(f);
         };
         window.scoreBasketball = async (side, points) => {
             const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f||f.sportState.complete)return;
@@ -1466,7 +1494,7 @@
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider border-b border-slate-800">
                             <tr>
-                                <th class="p-3">Team</th>
+                                <th class="p-3">${currentSport()==='badminton'||currentSport()==='tennis'?'Player':'Team'}</th>
                                 <th class="p-3 text-center">P</th>
                                 <th class="p-3 text-center">W</th>
                                 <th class="p-3 text-center">D</th>
@@ -1509,7 +1537,7 @@
                 document.querySelector('#tab-stats > div:first-child p').textContent=config.description;
                 document.querySelector('#topScorersList').previousElementSibling.innerHTML=`<i class="fa-solid fa-chart-line"></i> ${config.first}`;
                 document.querySelector('#topKeepersList').previousElementSibling.innerHTML=`<i class="fa-solid fa-ranking-star"></i> ${config.second}`;
-                const renderLeaders=(metric,label,color)=>rows.filter(p=>(p[metric]||0)>0).sort((a,b)=>(b[metric]||0)-(a[metric]||0)||a.name.localeCompare(b.name)).slice(0,10).map((p,i)=>`<div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs"><div class="flex items-center gap-2"><span class="font-bold ${color} w-4">#${i+1}</span><div><div class="font-bold text-white">${p.name}</div><div class="text-[10px] text-slate-400">${p.teamName}</div></div></div><div class="${color} font-black px-2.5 py-1 rounded-lg bg-slate-800">${p[metric]} ${label}</div></div>`).join('')||`<div class="text-xs text-slate-500">No ${label.toLowerCase()} recorded yet</div>`;
+                const renderLeaders=(metric,label,color)=>rows.filter(p=>(p[metric]||0)>0).sort((a,b)=>(b[metric]||0)-(a[metric]||0)||a.name.localeCompare(b.name)).slice(0,10).map((p,i)=>`<div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs"><div class="flex items-center gap-2"><span class="font-bold ${color} w-4">#${i+1}</span><div><div class="font-bold text-white">${p.name}</div>${p.teamName&&p.teamName!==p.name?`<div class="text-[10px] text-slate-400">${p.teamName}</div>`:''}</div></div><div class="${color} font-black px-2.5 py-1 rounded-lg bg-slate-800">${p[metric]} ${label}</div></div>`).join('')||`<div class="text-xs text-slate-500">No ${label.toLowerCase()} recorded yet</div>`;
                 document.getElementById('topScorersList').innerHTML=renderLeaders(config.firstMetric,sport==='basketball'?'Points':'Points','text-amber-300');
                 document.getElementById('topKeepersList').innerHTML=renderLeaders(config.secondMetric,sport==='basketball'?'Fouls':'Wins','text-emerald-300');
                 return;
