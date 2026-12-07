@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchMaster Pro - Multi-Tournament Live Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body:not(.is-admin) .admin-only { display: none !important; }
+        body.is-admin .viewer-only { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 text-slate-950 font-black p-2.5 rounded-xl shadow-md flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+                        PitchMaster <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">PRO</span>
+                        <span id="roleBadge" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 uppercase tracking-wider">View Only</span>
+                    </h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <!-- Admin Multi-Tournament Switcher -->
+                        <select id="adminCupSelector" onchange="switchActiveTournament(this.value)" class="admin-only bg-slate-950 border border-slate-700 text-emerald-400 text-xs font-bold rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                            <option value="">Loading Cups...</option>
+                        </select>
+                        <!-- Spectator Single-Tournament Title -->
+                        <p id="headerTournamentName" class="viewer-only text-xs font-semibold text-slate-300">Connecting...</p>
+                        <span id="syncIndicator" class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse" title="Syncing with Cloud Firestore"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="shareTournamentLink()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-share-nodes"></i> Share This Cup
+                </button>
+
+                <button onclick="openNewTournamentModal()" class="admin-only bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> New Cup
+                </button>
+                <button onclick="loadSampleData()" class="admin-only bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition border border-slate-700 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Sample Cup
+                </button>
+
+                <button onclick="openAdminLoginModal()" class="viewer-only bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold px-3 py-2 rounded-lg transition border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-lock"></i> Admin Login
+                </button>
+                <button onclick="logoutAdmin()" class="admin-only bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 text-xs font-bold px-3 py-2 rounded-lg transition border border-rose-500/30 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </div>
+
+        <div id="viewerBanner" class="viewer-only bg-amber-500/10 border-t border-amber-500/20 px-4 py-1.5 text-center text-[11px] text-amber-300 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-eye"></i>
+            <span>Spectator View-Only Mode &bull; Locked to this specific tournament. Sign in as Admin to edit or switch cups.</span>
+        </div>
+
+        <nav class="bg-slate-900/90 border-t border-slate-800/80 px-4 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex space-x-1 py-2 text-sm font-semibold">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn px-3 py-1.5 rounded-lg text-emerald-400 bg-emerald-500/10 transition whitespace-nowrap"><i class="fa-solid fa-house mr-1.5"></i> Dashboard</button>
+                <button onclick="switchTab('teams')" id="nav-teams" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1.5"></i> Teams & Players</button>
+                <button onclick="switchTab('fixtures')" id="nav-fixtures" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-calendar-days mr-1.5"></i> Fixtures & Matches</button>
+                <button onclick="switchTab('standings')" id="nav-standings" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-trophy mr-1.5"></i> Standings</button>
+                <button onclick="switchTab('stats')" id="nav-stats" class="tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition whitespace-nowrap"><i class="fa-solid fa-chart-bar mr-1.5"></i> Stats & Awards</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- No Tournament Selected / Invalid Link State -->
+        <div id="emptyCupNotice" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3 mb-6">
+            <div class="text-3xl text-amber-400"><i class="fa-solid fa-link-slash"></i></div>
+            <h2 class="text-lg font-bold text-white">No Specific Tournament Loaded</h2>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">Ask the tournament organizer for a direct tournament link (<code class="text-blue-400">?cup=ID</code>), or sign in as Admin to create or select a tournament.</p>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Tournament Format</span>
+                        <i class="fa-solid fa-shapes text-emerald-500"></i>
+                    </div>
+                    <div id="dashFormatName" class="text-xl font-bold text-white">Loading...</div>
+                    <p id="dashFormatDesc" class="text-xs text-slate-400 mt-1">Syncing tournament configuration.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Teams Registered</span>
+                        <i class="fa-solid fa-users text-blue-500"></i>
+                    </div>
+                    <div id="dashTeamCount" class="text-3xl font-extrabold text-white">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Live Cloud Roster</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Matches Played</span>
+                        <i class="fa-solid fa-stopwatch text-amber-500"></i>
+                    </div>
+                    <div id="dashMatchCount" class="text-3xl font-extrabold text-white">0 / 0</div>
+                    <p class="text-xs text-slate-400 mt-1">Real-time scoreboard sync</p>
+                </div>
+            </div>
+
+            <div class="admin-only bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-amber-400"></i> Admin Quick Actions
+                    </h3>
+                    <button onclick="deleteCurrentCup()" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">Delete Current Cup</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <button onclick="openNewTournamentModal()" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
+                        <div class="text-emerald-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Create New Cup &rarr;</div>
+                        <div class="text-xs text-slate-400">Start a fresh tournament with its own link.</div>
+                    </button>
+                    <button onclick="switchTab('teams'); openAddTeamModal();" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
+                        <div class="text-blue-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Add Teams &rarr;</div>
+                        <div class="text-xs text-slate-400">Register squads and bulk import players.</div>
+                    </button>
+                    <button onclick="openAutoGenerateModal()" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
+                        <div class="text-purple-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Auto-Balance Teams &rarr;</div>
+                        <div class="text-xs text-slate-400">Input skill levels and generate fair teams.</div>
+                    </button>
+                    <button onclick="switchTab('fixtures')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition group cursor-pointer">
+                        <div class="text-amber-400 font-bold mb-1 group-hover:translate-x-1 transition-transform">Match Timer &rarr;</div>
+                        <div class="text-xs text-slate-400">Live countdown, goals, cards & audio.</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="viewer-only bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-blue-400"></i> Tournament Spectator Hub
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="switchTab('teams')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
+                        <div class="text-blue-400 font-bold mb-1">View Teams & Rosters &rarr;</div>
+                        <div class="text-xs text-slate-400">Check squads and player ratings.</div>
+                    </button>
+                    <button onclick="switchTab('standings')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
+                        <div class="text-emerald-400 font-bold mb-1">Live Standings &rarr;</div>
+                        <div class="text-xs text-slate-400">Points, goal difference, and rankings.</div>
+                    </button>
+                    <button onclick="switchTab('stats')" class="p-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition cursor-pointer">
+                        <div class="text-amber-400 font-bold mb-1">Player Stats &rarr;</div>
+                        <div class="text-xs text-slate-400">Top scorers and goalkeeper saves.</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEAMS TAB -->
+        <div id="tab-teams" class="tab-content hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Teams & Roster Management</h2>
+                    <p class="text-xs text-slate-400">View registered squads and player skill ratings.</p>
+                </div>
+                <div class="admin-only flex flex-wrap gap-2">
+                    <button onclick="openAutoGenerateModal()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-scale-balanced"></i> Auto-Generate Fair Teams
+                    </button>
+                    <button onclick="openAddTeamModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-user-plus"></i> Add Team
+                    </button>
+                </div>
+            </div>
+            <div id="teamsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- FIXTURES TAB -->
+        <div id="tab-fixtures" class="tab-content hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Fixtures & Match Center</h2>
+                    <p class="text-xs text-slate-400">Match schedule, results, and live scoreboard.</p>
+                </div>
+                <button onclick="generateFixtures()" class="admin-only bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate"></i> Generate Schedule
+                </button>
+            </div>
+            <div id="fixturesList" class="space-y-3"></div>
+        </div>
+
+        <!-- STANDINGS TAB -->
+        <div id="tab-standings" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <h2 class="text-lg font-bold text-white">Tournament Standings</h2>
+                <p class="text-xs text-slate-400">Real-time table calculated from match results.</p>
+            </div>
+            <div id="standingsContainer"></div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div id="tab-stats" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <h2 class="text-lg font-bold text-white">Player Leaderboards & Awards</h2>
+                <p class="text-xs text-slate-400">Golden Boot, Playmaker Assists, and Goalkeeper records.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-amber-400 mb-3 flex items-center gap-2"><i class="fa-solid fa-shoe-prints"></i> Golden Boot (Top Scorers)</h3>
+                    <div id="topScorersList" class="space-y-2"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-emerald-400 mb-3 flex items-center gap-2"><i class="fa-solid fa-hands-bubbles"></i> Clean Sheets & Saves</h3>
+                    <div id="topKeepersList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500 mt-8">
+        PitchMaster Pro &bull; Tournament-Specific Spectator Links &amp; Firebase Admin Control
+    </footer>
+
+    <!-- MODALS -->
+
+    <!-- Firebase Admin Login Modal -->
+    <div id="modalAdminLogin" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield-halved text-amber-400"></i> Firebase Admin Login</h3>
+            <p class="text-xs text-slate-400">Sign in with your Firebase Authentication admin email and password to manage all tournaments.</p>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Admin Email</label>
+                <input type="email" id="loginEmail" placeholder="admin@yourdomain.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <p id="loginError" class="text-xs text-rose-400 hidden"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modalAdminLogin')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
+                <button id="btnSignInSubmit" onclick="attemptFirebaseLogin()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl cursor-pointer">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Specific Tournament Link Modal -->
+    <div id="modalShareLink" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-share-nodes text-blue-400"></i> Share This Specific Tournament</h3>
+            <p class="text-xs text-slate-400">Anyone opening this link will ONLY see <strong id="shareCupTitle" class="text-white">this tournament</strong> in read-only mode—they cannot edit or view your other cups.</p>
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Direct Spectator Link (<code class="text-blue-400">?cup=<span id="shareCupIdLabel"></span></code>)</label>
+                <input type="text" id="shareUrlBox" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-blue-300 font-mono focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modalShareLink')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Close</button>
+                <button onclick="copyShareUrl()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl cursor-pointer"><i class="fa-solid fa-copy mr-1"></i> Copy Cup Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Tournament Modal -->
+    <div id="modalNewTournament" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-trophy text-emerald-400"></i> Create New Tournament Cup</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Tournament Name</label>
+                <input type="text" id="inputCupName" placeholder="e.g. Friday Night 5v5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Squad Format</label>
+                    <select id="inputTeamSize" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="2">2v2 (Duo)</option>
+                        <option value="3">3v3 (Trio)</option>
+                        <option value="4">4v4</option>
+                        <option value="5" selected>5v5 (Futsal)</option>
+                        <option value="6">6v6</option>
+                        <option value="7">7v7 (Small-Sided)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Format Type</label>
+                    <select id="inputFormatType" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="league">League / Round Robin</option>
+                        <option value="knockout">Knockout Bracket</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Half Duration (Minutes)</label>
+                <input type="number" id="inputMatchDuration" value="10" min="1" max="90" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modalNewTournament')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
+                <button onclick="saveNewTournament()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">Create & Sync Cup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Team Modal -->
+    <div id="modalAddTeam" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield text-blue-400"></i> Add New Team</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Team Name</label>
+                <input type="text" id="inputTeamName" placeholder="e.g. FC Dynamo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Kit Color</label>
+                <select id="inputTeamColor" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option value="bg-emerald-500">Emerald Green</option>
+                    <option value="bg-blue-500">Royal Blue</option>
+                    <option value="bg-rose-500">Crimson Red</option>
+                    <option value="bg-amber-500">Gold / Yellow</option>
+                    <option value="bg-purple-500">Purple</option>
+                    <option value="bg-cyan-500">Cyan Sky</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Bulk Roster / Players (Name, Skill 1-10)</label>
+                <textarea id="inputTeamRosterText" rows="3" placeholder="Messi (9), Pedri (8), Ter Stegen (7)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modalAddTeam')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
+                <button onclick="saveNewTeam()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl cursor-pointer">Save Team</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-Balance Fair Team Generator Modal -->
+    <div id="modalAutoGenerate" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-purple-400"></i> Auto-Balance Fair Teams</h3>
+            <p class="text-xs text-slate-400">Paste player names with skill ratings (1 to 10). Balanced squads will sync live to this tournament!</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Number of Teams</label>
+                    <input type="number" id="autoNumTeams" value="4" min="2" max="16" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="loadSamplePlayerPool()" class="w-full bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-bold py-2 rounded-xl border border-slate-700 cursor-pointer">✨ Load 16 Sample Players</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Player Pool (Name, Skill 1-10)</label>
+                <textarea id="autoPlayerPoolText" rows="6" placeholder="Alex (9), Marcus (8), Kevin (7), Leo (10), Sam (6)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modalAutoGenerate')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
+                <button onclick="executeAutoBalance()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl cursor-pointer">⚖️ Generate & Sync Teams</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Match Center Modal -->
+    <div id="modalMatchCenter" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 space-y-6 shadow-2xl relative">
+            <button onclick="closeModal('modalMatchCenter')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center">
+                <span class="text-xs uppercase tracking-widest bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 font-bold">Live Admin Match Center</span>
+                <div id="matchModalTimer" class="text-5xl font-black text-white mt-3 tracking-wider font-mono">10:00</div>
+            </div>
+            <div class="grid grid-cols-3 items-center bg-slate-950/80 border border-slate-800 rounded-2xl p-4 text-center">
+                <div>
+                    <h4 id="matchTeamA" class="font-bold text-sm sm:text-base text-white">Team A</h4>
+                    <div id="scoreA" class="text-4xl font-black text-emerald-400 mt-1">0</div>
+                </div>
+                <div class="text-slate-500 font-extrabold text-xl">VS</div>
+                <div>
+                    <h4 id="matchTeamB" class="font-bold text-sm sm:text-base text-white">Team B</h4>
+                    <div id="scoreB" class="text-4xl font-black text-blue-400 mt-1">0</div>
+                </div>
+            </div>
+            <div class="flex justify-center gap-2">
+                <button onclick="startTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-play"></i> Start</button>
+                <button onclick="pauseTimer()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-pause"></i> Pause</button>
+                <button onclick="adjustTimer(60)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">+1 Min</button>
+                <button onclick="resetTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                <button onclick="openGoalEventModal('A')" class="p-3 bg-emerald-950/40 hover:bg-emerald-900/40 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-futbol"></i> Goal for Team A
+                </button>
+                <button onclick="openGoalEventModal('B')" class="p-3 bg-blue-950/40 hover:bg-blue-900/40 border border-blue-500/30 rounded-xl text-blue-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-futbol"></i> Goal for Team B
+                </button>
+            </div>
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="closeModal('modalMatchCenter'); renderFixtures();" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">Close & Sync</button>
+                <button onclick="finishLiveMatch()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Finalize Match Result</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Event Modal -->
+    <div id="modalGoalEvent" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-futbol text-emerald-400"></i> Log Goal</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Scorer</label>
+                <select id="goalScorerSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Assist (Optional)</label>
+                <select id="goalAssistSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modalGoalEvent')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">Cancel</button>
+                <button onclick="confirmGoal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">Confirm Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK v11 Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        // Optional: If embedding a dedicated Google Sites subpage for one specific cup, set its ID here (e.g. "cup_abc123")
+        const LOCKED_CUP_ID = "";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCe2bYbVU7N1RCU127KSFsmRhBs8Bm6fDc",
+            authDomain: "pitchmaster-pro.firebaseapp.com",
+            projectId: "pitchmaster-pro",
+            storageBucket: "pitchmaster-pro.firebasestorage.app",
+            messagingSenderId: "623657956985",
+            appId: "1:623657956985:web:efebf6350bf12ec1c106a8",
+            measurementId: "G-43FH78MB2F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const firestore = getFirestore(app);
+
+        // Determine target tournament ID from URL (?cup=...) or LOCKED_CUP_ID
+        const urlParams = new URLSearchParams(window.location.search);
+        let activeCupId = LOCKED_CUP_ID;
+        try {
+            const parentParams = new URLSearchParams(window.parent.location.search);
+            activeCupId = LOCKED_CUP_ID || parentParams.get('cup') || urlParams.get('cup') || localStorage.getItem('pitchmaster_last_cup') || "";
+        } catch (e) {
+            activeCupId = LOCKED_CUP_ID || urlParams.get('cup') || localStorage.getItem('pitchmaster_last_cup') || "";
+        }
+
+        let unsubscribeCupListener = null;
+        let unsubscribeAllCupsListener = null;
+
+        let isAdminAuthenticated = false;
+        let allAdminCups = [];
+        let db = {
+            tournament: { name: "No Tournament Selected", teamSize: 5, format: "league", duration: 10 },
+            teams: [],
+            fixtures: []
+        };
+
+        let currentActiveMatchId = null;
+        let currentScoringTeamSide = null;
+        let matchTimerInterval = null;
+        let matchTimeRemaining = 600;
+        let matchTimerRunning = false;
+
+        // 1. Subscribe to a SINGLE specific tournament document
+        function subscribeToSpecificTournament(cupId) {
+            if (unsubscribeCupListener) {
+                unsubscribeCupListener();
+                unsubscribeCupListener = null;
+            }
+            if (!cupId) {
+                document.getElementById('emptyCupNotice').classList.remove('hidden');
+                document.getElementById('headerTournamentName').textContent = "No Tournament Link";
+                document.getElementById('dashFormatName').textContent = "Not Set";
+                return;
+            }
+
+            document.getElementById('emptyCupNotice').classList.add('hidden');
+            activeCupId = cupId;
+            localStorage.setItem('pitchmaster_last_cup', cupId);
+
+            // Update browser URL cleanly so copying address bar always shares this specific cup
+            try {
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('cup', cupId);
+                window.history.replaceState({}, '', newUrl);
+            } catch (e) {}
+
+            const cupDocRef = doc(firestore, "tournaments", cupId);
+            unsubscribeCupListener = onSnapshot(cupDocRef, (snapshot) => {
+                const indicator = document.getElementById('syncIndicator');
+                indicator.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+                indicator.title = `Live Synced: ${cupId}`;
+
+                if (snapshot.exists()) {
+                    db = snapshot.data();
+                    document.getElementById('emptyCupNotice').classList.add('hidden');
+                    refreshUI();
+                } else {
+                    document.getElementById('emptyCupNotice').classList.remove('hidden');
+                    document.getElementById('headerTournamentName').textContent = "Tournament Not Found";
+                }
+            }, (error) => {
+                console.error("Firestore Sync Error:", error);
+                document.getElementById('syncIndicator').className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
+            });
+        }
+
+        // 2. Listen to all tournaments ONLY when Admin is signed in (for the Admin switcher dropdown)
+        function subscribeToAdminCupList() {
+            if (unsubscribeAllCupsListener) unsubscribeAllCupsListener();
+            const cupsCol = collection(firestore, "tournaments");
+            unsubscribeAllCupsListener = onSnapshot(cupsCol, (snap) => {
+                allAdminCups = [];
+                snap.forEach(d => {
+                    allAdminCups.push({ id: d.id, name: d.data()?.tournament?.name || d.id });
+                });
+
+                const selector = document.getElementById('adminCupSelector');
+                if (allAdminCups.length === 0) {
+                    selector.innerHTML = `<option value="">No Cups Yet (Click + New Cup)</option>`;
+                } else {
+                    selector.innerHTML = allAdminCups.map(c => 
+                        `<option value="${c.id}" ${c.id === activeCupId ? 'selected' : ''}>🏆 ${c.name}</option>`
+                    ).join('');
+
+                    if (!activeCupId || !allAdminCups.some(c => c.id === activeCupId)) {
+                        subscribeToSpecificTournament(allAdminCups[0].id);
+                    }
+                }
+            });
+        }
+
+        // Firebase Auth State Observer
+        onAuthStateChanged(auth, (user) => {
+            isAdminAuthenticated = !!user;
+            const badge = document.getElementById('roleBadge');
+            if (isAdminAuthenticated) {
+                document.body.classList.add('is-admin');
+                badge.textContent = `Admin: ${user.email.split('@')[0]}`;
+                badge.className = 'text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/40 uppercase tracking-wider font-bold';
+                subscribeToAdminCupList();
+            } else {
+                document.body.classList.remove('is-admin');
+                badge.textContent = 'View Only';
+                badge.className = 'text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 uppercase tracking-wider';
+                if (unsubscribeAllCupsListener) {
+                    unsubscribeAllCupsListener();
+                    unsubscribeAllCupsListener = null;
+                }
+            }
+            refreshUI();
+        });
+
+        // Initial load: subscribe strictly to the requested ?cup=ID
+        subscribeToSpecificTournament(activeCupId);
+
+        async function saveStateToCloud() {
+            if (!isAdminAuthenticated || !activeCupId) return;
+            const indicator = document.getElementById('syncIndicator');
+            indicator.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping';
+            try {
+                await setDoc(doc(firestore, "tournaments", activeCupId), db);
+                indicator.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+            } catch (e) {
+                console.error("Write error:", e);
+                alert("Firebase Write Error: Ensure Firestore Rules allow writes for authenticated admins.");
+            }
+        }
+
+        function refreshUI() {
+            document.getElementById('headerTournamentName').textContent = db.tournament?.name || "PitchMaster Cup";
+            document.getElementById('dashFormatName').textContent = `${db.tournament?.teamSize || 5}v${db.tournament?.teamSize || 5} - ${(db.tournament?.format || 'league').toUpperCase()}`;
+            document.getElementById('dashFormatDesc').textContent = `Match duration: ${db.tournament?.duration || 10} mins per half.`;
+            document.getElementById('dashTeamCount').textContent = (db.teams || []).length;
+            const playedCount = (db.fixtures || []).filter(f => f.played).length;
+            document.getElementById('dashMatchCount').textContent = `${playedCount} / ${(db.fixtures || []).length}`;
+            renderTeams();
+            renderFixtures();
+            renderStandings();
+            renderStats();
+        }
+
+        window.switchActiveTournament = (cupId) => {
+            if (cupId) subscribeToSpecificTournament(cupId);
+        };
+
+        window.openAdminLoginModal = () => {
+            document.getElementById('loginError').classList.add('hidden');
+            openModal('modalAdminLogin');
+        };
+
+        window.attemptFirebaseLogin = async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('btnSignInSubmit');
+            
+            btn.textContent = "Signing in...";
+            errEl.classList.add('hidden');
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                closeModal('modalAdminLogin');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            } catch (err) {
+                errEl.textContent = "Login failed: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.textContent = "Sign In";
+            }
+        };
+
+        window.logoutAdmin = async () => {
+            await signOut(auth);
+        };
+
+        function requireAdmin() {
+            if (!isAdminAuthenticated) {
+                window.openAdminLoginModal();
+                return false;
+            }
+            return true;
+        }
+
+        window.shareTournamentLink = () => {
+            if (!activeCupId) return alert("Create or select a tournament first to generate its link.");
+            const shareUrl = new URL(window.location.href.split('#')[0]);
+            shareUrl.searchParams.set('cup', activeCupId);
+            document.getElementById('shareCupTitle').textContent = db.tournament?.name || activeCupId;
+            document.getElementById('shareCupIdLabel').textContent = activeCupId;
+            document.getElementById('shareUrlBox').value = shareUrl.toString();
+            openModal('modalShareLink');
+        };
+
+        window.copyShareUrl = () => {
+            const box = document.getElementById('shareUrlBox');
+            box.select();
+            navigator.clipboard?.writeText(box.value);
+            alert("✅ Direct Spectator Link for this tournament copied!");
+        };
+
+        window.switchTab = (tabId) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('text-emerald-400', 'bg-emerald-500/10');
+                el.classList.add('text-slate-400');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const btn = document.getElementById(`nav-${tabId}`);
+            if (btn) {
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-emerald-400', 'bg-emerald-500/10');
+            }
+        };
+
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        window.openNewTournamentModal = () => { if (requireAdmin()) openModal('modalNewTournament'); };
+        window.openAddTeamModal = () => { if (requireAdmin()) openModal('modalAddTeam'); };
+        window.openAutoGenerateModal = () => { if (requireAdmin()) openModal('modalAutoGenerate'); };
+
+        window.saveNewTournament = async () => {
+            if (!requireAdmin()) return;
+            const cupName = document.getElementById('inputCupName').value.trim() || 'Tournament Cup';
+            const newCupId = 'cup_' + Math.random().toString(36).substr(2, 7);
+            db = {
+                tournament: {
+                    name: cupName,
+                    teamSize: parseInt(document.getElementById('inputTeamSize').value),
+                    format: document.getElementById('inputFormatType').value,
+                    duration: parseInt(document.getElementById('inputMatchDuration').value) || 10
+                },
+                teams: [],
+                fixtures: []
+            };
+            activeCupId = newCupId;
+            await saveStateToCloud();
+            subscribeToSpecificTournament(newCupId);
+            closeModal('modalNewTournament');
+            document.getElementById('inputCupName').value = '';
+            window.switchTab('dashboard');
+        };
+
+        window.deleteCurrentCup = async () => {
+            if (!requireAdmin() || !activeCupId) return;
+            if (!confirm(`Permanently delete "${db.tournament?.name}"?`)) return;
+            await deleteDoc(doc(firestore, "tournaments", activeCupId));
+            activeCupId = "";
+            localStorage.removeItem('pitchmaster_last_cup');
+        };
+
+        window.loadSampleData = async () => {
+            if (!requireAdmin()) return;
+            const newCupId = 'cup_' + Math.random().toString(36).substr(2, 7);
+            db = {
+                tournament: { name: "Champions 5v5 Cup", teamSize: 5, format: "league", duration: 10 },
+                teams: [
+                    { id: 't1', name: 'FC Dynamo', color: 'bg-emerald-500', players: [ {id:'p1', name:'Leo', skill:9, goals:3, assists:1}, {id:'p2', name:'Alex', skill:8, goals:1, assists:2}, {id:'p3', name:'Ter Stegen', skill:7, goals:0, saves:5} ] },
+                    { id: 't2', name: 'Galacticos FC', color: 'bg-blue-500', players: [ {id:'p4', name:'Marcus', skill:9, goals:4, assists:0}, {id:'p5', name:'Pedri', skill:8, goals:2, assists:3}, {id:'p6', name:'Courtois', skill:8, goals:0, saves:8} ] },
+                    { id: 't3', name: 'Street Ballers', color: 'bg-rose-500', players: [ {id:'p7', name:'Ney', skill:10, goals:5, assists:2}, {id:'p8', name:'Dani', skill:7, goals:1, assists:1}, {id:'p9', name:'Alisson', skill:9, goals:0, saves:6} ] },
+                    { id: 't4', name: 'Titan United', color: 'bg-amber-500', players: [ {id:'p10', name:'Haaland', skill:10, goals:6, assists:0}, {id:'p11', name:'Kev', skill:9, goals:2, assists:5}, {id:'p12', name:'Ederson', skill:8, goals:0, saves:4} ] }
+                ],
+                fixtures: [
+                    { id: 'f1', teamA: 't1', teamB: 't2', scoreA: 2, scoreB: 1, played: true },
+                    { id: 'f2', teamA: 't3', teamB: 't4', scoreA: 3, scoreB: 3, played: true },
+                    { id: 'f3', teamA: 't1', teamB: 't3', scoreA: 0, scoreB: 0, played: false },
+                    { id: 'f4', teamA: 't2', teamB: 't4', scoreA: 0, scoreB: 0, played: false }
+                ]
+            };
+            activeCupId = newCupId;
+            await saveStateToCloud();
+            subscribeToSpecificTournament(newCupId);
+            window.switchTab('dashboard');
+        };
+
+        window.saveNewTeam = async () => {
+            if (!requireAdmin() || !activeCupId) return;
+            const name = document.getElementById('inputTeamName').value.trim();
+            if (!name) return alert('Please enter a team name');
+            const color = document.getElementById('inputTeamColor').value;
+            const rosterText = document.getElementById('inputTeamRosterText').value;
+            
+            let players = [];
+            if (rosterText) {
+                rosterText.split(/[\n,]+/).forEach(p => {
+                    const trimmed = p.trim();
+                    if (trimmed) {
+                        let skill = 7;
+                        let pName = trimmed;
+                        const match = trimmed.match(/\((\d+)\)/);
+                        if (match) {
+                            skill = parseInt(match[1]);
+                            pName = trimmed.replace(/\(\d+\)/, '').trim();
+                        }
+                        players.push({ id: 'p_' + Math.random().toString(36).substr(2, 6), name: pName, skill, goals: 0, assists: 0, saves: 0 });
+                    }
+                });
+            }
+
+            if (!db.teams) db.teams = [];
+            db.teams.push({ id: 't_' + Math.random().toString(36).substr(2, 6), name, color, players });
+            await saveStateToCloud();
+            closeModal('modalAddTeam');
+            document.getElementById('inputTeamName').value = '';
+            document.getElementById('inputTeamRosterText').value = '';
+        };
+
+        window.loadSamplePlayerPool = () => {
+            document.getElementById('autoPlayerPoolText').value = 
+`Leo (10), Marcus (9), Pedri (8), Kevin (9), Alisson (8), Salah (9), De Bruyne (10), Van Dijk (9), Rodri (8), Ederson (8), Vinicius (9), Bellingham (10), Camavinga (8), Neuer (9), Son (8), Saka (9)`;
+        };
+
+        window.executeAutoBalance = async () => {
+            if (!requireAdmin() || !activeCupId) return;
+            const numTeams = parseInt(document.getElementById('autoNumTeams').value) || 4;
+            const poolText = document.getElementById('autoPlayerPoolText').value;
+            if (!poolText) return alert('Please enter players');
+
+            let players = [];
+            poolText.split(/[\n,]+/).forEach(line => {
+                const t = line.trim();
+                if (!t) return;
+                let skill = 7;
+                let name = t;
+                const match = t.match(/\((\d+)\)/);
+                if (match) {
+                    skill = parseInt(match[1]);
+                    name = t.replace(/\(\d+\)/, '').trim();
+                }
+                players.push({ id: 'p_' + Math.random().toString(36).substr(2, 6), name, skill, goals: 0, assists: 0, saves: 0 });
+            });
+
+            players.sort((a,b) => b.skill - a.skill);
+            let newTeams = [];
+            const colors = ['bg-emerald-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-purple-500', 'bg-cyan-500', 'bg-indigo-500', 'bg-teal-500'];
+            for (let i = 0; i < numTeams; i++) {
+                newTeams.push({ id: 't_' + Math.random().toString(36).substr(2, 6), name: `Fair Team ${i+1}`, color: colors[i % colors.length], players: [] });
+            }
+
+            let teamIdx = 0, forward = true;
+            players.forEach(p => {
+                newTeams[teamIdx].players.push(p);
+                if (forward) {
+                    teamIdx++;
+                    if (teamIdx >= numTeams) { teamIdx = numTeams - 1; forward = false; }
+                } else {
+                    teamIdx--;
+                    if (teamIdx < 0) { teamIdx = 0; forward = true; }
+                }
+            });
+
+            db.teams = newTeams;
+            await saveStateToCloud();
+            closeModal('modalAutoGenerate');
+            window.switchTab('teams');
+        };
+
+        function renderTeams() {
+            const grid = document.getElementById('teamsGrid');
+            if (!db.teams || db.teams.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-10 text-slate-500 text-sm">No teams registered yet.</div>`;
+                return;
+            }
+            grid.innerHTML = db.teams.map(t => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 rounded-full ${t.color}"></div>
+                            <h3 class="font-bold text-white">${t.name}</h3>
+                        </div>
+                        <button onclick="deleteTeam('${t.id}')" class="admin-only text-slate-500 hover:text-rose-400 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${(t.players || []).map(p => `<span class="bg-slate-950 border border-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg">${p.name} <span class="text-emerald-400 text-[10px]">★${p.skill||7}</span></span>`).join('')}
+                        ${(!t.players || t.players.length === 0) ? '<span class="text-xs text-slate-500 italic">No players in squad</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.deleteTeam = async (id) => {
+            if (!requireAdmin()) return;
+            db.teams = db.teams.filter(t => t.id !== id);
+            await saveStateToCloud();
+        };
+
+        window.generateFixtures = async () => {
+            if (!requireAdmin()) return;
+            if (!db.teams || db.teams.length < 2) return alert('Add at least 2 teams to generate fixtures.');
+            db.fixtures = [];
+            for (let i = 0; i < db.teams.length; i++) {
+                for (let j = i + 1; j < db.teams.length; j++) {
+                    db.fixtures.push({
+                        id: 'f_' + Math.random().toString(36).substr(2, 6),
+                        teamA: db.teams[i].id,
+                        teamB: db.teams[j].id,
+                        scoreA: 0,
+                        scoreB: 0,
+                        played: false
+                    });
+                }
+            }
+            await saveStateToCloud();
+        };
+
+        function renderFixtures() {
+            const list = document.getElementById('fixturesList');
+            if (!db.fixtures || db.fixtures.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">No fixtures scheduled yet.</div>`;
+                return;
+            }
+            list.innerHTML = db.fixtures.map(f => {
+                const teamA = (db.teams || []).find(t => t.id === f.teamA) || { name: 'Unknown', color: 'bg-slate-600' };
+                const teamB = (db.teams || []).find(t => t.id === f.teamB) || { name: 'Unknown', color: 'bg-slate-600' };
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 flex-1 min-w-[200px]">
+                            <div class="flex items-center gap-2 flex-1 justify-end">
+                                <span class="font-bold text-sm text-white">${teamA.name}</span>
+                                <div class="w-3 h-3 rounded-full ${teamA.color}"></div>
+                            </div>
+                            <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl font-mono font-black text-white text-base">
+                                ${f.played ? `${f.scoreA} - ${f.scoreB}` : 'VS'}
+                            </div>
+                            <div class="flex items-center gap-2 flex-1">
+                                <div class="w-3 h-3 rounded-full ${teamB.color}"></div>
+                                <span class="font-bold text-sm text-white">${teamB.name}</span>
+                            </div>
+                        </div>
+                        <div class="admin-only">
+                            <button onclick="openMatchCenter('${f.id}')" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-play"></i> Match Center
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openMatchCenter = (matchId) => {
+            if (!requireAdmin()) return;
+            currentActiveMatchId = matchId;
+            const f = db.fixtures.find(x => x.id === matchId);
+            if (!f) return;
+            const teamA = db.teams.find(t => t.id === f.teamA);
+            const teamB = db.teams.find(t => t.id === f.teamB);
+
+            document.getElementById('matchTeamA').textContent = teamA.name;
+            document.getElementById('matchTeamB').textContent = teamB.name;
+            document.getElementById('scoreA').textContent = f.scoreA;
+            document.getElementById('scoreB').textContent = f.scoreB;
+
+            matchTimeRemaining = (db.tournament?.duration || 10) * 60;
+            updateTimerDisplay();
+            openModal('modalMatchCenter');
+        };
+
+        function updateTimerDisplay() {
+            const m = Math.floor(matchTimeRemaining / 60);
+            const s = matchTimeRemaining % 60;
+            document.getElementById('matchModalTimer').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        window.startTimer = () => {
+            if (matchTimerRunning) return;
+            matchTimerRunning = true;
+            matchTimerInterval = setInterval(() => {
+                if (matchTimeRemaining > 0) {
+                    matchTimeRemaining--;
+                    updateTimerDisplay();
+                } else {
+                    window.pauseTimer();
+                    alert("⏱️ Match Time Expired!");
+                }
+            }, 1000);
+        };
+
+        window.pauseTimer = () => {
+            matchTimerRunning = false;
+            clearInterval(matchTimerInterval);
+        };
+
+        window.adjustTimer = (secs) => {
+            matchTimeRemaining = Math.max(0, matchTimeRemaining + secs);
+            updateTimerDisplay();
+        };
+
+        window.resetTimer = () => {
+            window.pauseTimer();
+            matchTimeRemaining = (db.tournament?.duration || 10) * 60;
+            updateTimerDisplay();
+        };
+
+        window.openGoalEventModal = (side) => {
+            if (!requireAdmin()) return;
+            currentScoringTeamSide = side;
+            const f = db.fixtures.find(x => x.id === currentActiveMatchId);
+            const teamId = side === 'A' ? f.teamA : f.teamB;
+            const team = db.teams.find(t => t.id === teamId);
+
+            const scorerSel = document.getElementById('goalScorerSelect');
+            const assistSel = document.getElementById('goalAssistSelect');
+            scorerSel.innerHTML = (team.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            assistSel.innerHTML = `<option value="">None</option>` + (team.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            openModal('modalGoalEvent');
+        };
+
+        window.confirmGoal = async () => {
+            if (!requireAdmin()) return;
+            const scorerId = document.getElementById('goalScorerSelect').value;
+            const assistId = document.getElementById('goalAssistSelect').value;
+            const f = db.fixtures.find(x => x.id === currentActiveMatchId);
+            const teamId = currentScoringTeamSide === 'A' ? f.teamA : f.teamB;
+            const team = db.teams.find(t => t.id === teamId);
+
+            if (currentScoringTeamSide === 'A') f.scoreA++;
+            else f.scoreB++;
+
+            document.getElementById('scoreA').textContent = f.scoreA;
+            document.getElementById('scoreB').textContent = f.scoreB;
+
+            const scorer = (team.players || []).find(p => p.id === scorerId);
+            if (scorer) scorer.goals = (scorer.goals || 0) + 1;
+            if (assistId) {
+                const assist = (team.players || []).find(p => p.id === assistId);
+                if (assist) assist.assists = (assist.assists || 0) + 1;
+            }
+
+            await saveStateToCloud();
+            closeModal('modalGoalEvent');
+        };
+
+        window.finishLiveMatch = async () => {
+            if (!requireAdmin()) return;
+            window.pauseTimer();
+            const f = db.fixtures.find(x => x.id === currentActiveMatchId);
+            if (f) f.played = true;
+            await saveStateToCloud();
+            closeModal('modalMatchCenter');
+        };
+
+        function renderStandings() {
+            const container = document.getElementById('standingsContainer');
+            let stats = {};
+            (db.teams || []).forEach(t => {
+                stats[t.id] = { id: t.id, name: t.name, color: t.color, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+            });
+
+            (db.fixtures || []).forEach(f => {
+                if (!f.played) return;
+                const stA = stats[f.teamA];
+                const stB = stats[f.teamB];
+                if (!stA || !stB) return;
+
+                stA.p++; stB.p++;
+                stA.gf += f.scoreA; stA.ga += f.scoreB;
+                stB.gf += f.scoreB; stB.ga += f.scoreA;
+
+                if (f.scoreA > f.scoreB) { stA.w++; stA.pts += 3; stB.l++; }
+                else if (f.scoreA < f.scoreB) { stB.w++; stB.pts += 3; stA.l++; }
+                else { stA.d++; stA.pts += 1; stB.d++; stB.pts += 1; }
+            });
+
+            let table = Object.values(stats).sort((a,b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+
+            container.innerHTML = `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">Team</th>
+                                <th class="p-3 text-center">P</th>
+                                <th class="p-3 text-center">W</th>
+                                <th class="p-3 text-center">D</th>
+                                <th class="p-3 text-center">L</th>
+                                <th class="p-3 text-center">GD</th>
+                                <th class="p-3 text-center font-bold text-white">PTS</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${table.map((st, i) => `
+                                <tr class="hover:bg-slate-800/40">
+                                    <td class="p-3 flex items-center gap-2 font-bold text-white">
+                                        <span class="text-slate-500 w-4">${i+1}</span>
+                                        <div class="w-2.5 h-2.5 rounded-full ${st.color}"></div>
+                                        ${st.name}
+                                    </td>
+                                    <td class="p-3 text-center text-slate-300">${st.p}</td>
+                                    <td class="p-3 text-center text-slate-300">${st.w}</td>
+                                    <td class="p-3 text-center text-slate-300">${st.d}</td>
+                                    <td class="p-3 text-center text-slate-300">${st.l}</td>
+                                    <td class="p-3 text-center text-slate-300">${st.gf - st.ga > 0 ? '+' + (st.gf - st.ga) : st.gf - st.ga}</td>
+                                    <td class="p-3 text-center font-black text-emerald-400">${st.pts}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderStats() {
+            let allPlayers = [];
+            (db.teams || []).forEach(t => {
+                (t.players || []).forEach(p => { allPlayers.push({ ...p, teamName: t.name }); });
+            });
+
+            let topScorers = [...allPlayers].sort((a,b) => (b.goals || 0) - (a.goals || 0)).slice(0, 5);
+            let topKeepers = [...allPlayers].sort((a,b) => (b.saves || 0) - (a.saves || 0)).slice(0, 5);
+
+            document.getElementById('topScorersList').innerHTML = topScorers.map((p, i) => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-amber-400 w-4">#${i+1}</span>
+                        <div>
+                            <div class="font-bold text-white">${p.name}</div>
+                            <div class="text-[10px] text-slate-400">${p.teamName}</div>
+                        </div>
+                    </div>
+                    <div class="bg-amber-500/20 text-amber-300 font-black px-2.5 py-1 rounded-lg border border-amber-500/30">${p.goals || 0} Goals</div>
+                </div>
+            `).join('') || '<div class="text-xs text-slate-500">No goals logged yet</div>';
+
+            document.getElementById('topKeepersList').innerHTML = topKeepers.map((p, i) => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-emerald-400 w-4">#${i+1}</span>
+                        <div>
+                            <div class="font-bold text-white">${p.name}</div>
+                            <div class="text-[10px] text-slate-400">${p.teamName}</div>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-500/20 text-emerald-300 font-black px-2.5 py-1 rounded-lg border border-emerald-500/30">${p.saves || 0} Saves</div>
+                </div>
+            `).join('') || '<div class="text-xs text-slate-500">No saves logged yet</div>';
+        }
+    </script>
+</body>
+</html>
