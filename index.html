@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PitchMaster">
     <title>PitchMaster Pro - Multi-Sport Tournament Manager</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -23,7 +30,7 @@
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center space-x-3">
                 <div class="bg-emerald-500 text-slate-950 font-black p-2.5 rounded-xl shadow-md flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-futbol"></i>
+                    <i class="fa-solid fa-trophy"></i>
                 </div>
                 <div>
                     <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
@@ -615,10 +622,10 @@
             document.getElementById('dashFormatName').textContent = `${sport[0].toUpperCase()+sport.slice(1)} · ${format} · ${(db.tournament?.format || 'league').toUpperCase()}`;
             document.getElementById('dashFormatDesc').textContent = sport === 'cricket' ? `${db.tournament?.sportRules?.overs || 20} overs per innings.` : sport === 'basketball' ? `${db.tournament?.sportRules?.periodCount || 4} periods · ${db.tournament?.sportRules?.periodMinutes || 10} minutes each.` : sport === 'badminton' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} games to 21 points.` : sport === 'tennis' ? `Best of ${db.tournament?.sportRules?.bestOf || 3} sets.` : `Match duration: ${db.tournament?.duration || 10} mins per half.`;
             document.querySelectorAll('.football-only').forEach(el => el.classList.toggle('hidden', sport !== 'football'));
-            document.getElementById('nav-stats').classList.toggle('hidden', sport !== 'football' && sport !== 'cricket');
-            document.getElementById('viewerStatsLink').classList.toggle('hidden', sport !== 'football' && sport !== 'cricket');
-            document.getElementById('viewerStatsLink').querySelector('div').textContent = sport === 'cricket' ? 'Cricket Leaders →' : 'Player Stats →';
-            document.getElementById('viewerStatsLink').querySelectorAll('div')[1].textContent = sport === 'cricket' ? 'Top run scorers and wicket takers.' : 'Top scorers and goalkeeper saves.';
+            document.getElementById('nav-stats').classList.remove('hidden');
+            document.getElementById('viewerStatsLink').classList.remove('hidden');
+            document.getElementById('viewerStatsLink').querySelector('div').textContent = sport === 'cricket' ? 'Cricket Leaders →' : sport === 'basketball' ? 'Basketball Stats →' : sport === 'badminton' ? 'Badminton Stats →' : sport === 'tennis' ? 'Tennis Stats →' : 'Player Stats →';
+            document.getElementById('viewerStatsLink').querySelectorAll('div')[1].textContent = sport === 'cricket' ? 'Top run scorers and wicket takers.' : sport === 'basketball' ? 'Player points and personal fouls.' : sport === 'badminton' ? 'Rally points and match wins.' : sport === 'tennis' ? 'Points and match wins.' : 'Top scorers and goalkeeper saves.';
             document.getElementById('teamsTabDescription').textContent = sport === 'badminton' || sport === 'tennis' ? `Manage ${db.tournament?.entryFormat || 'singles'} entries and player names.` : 'Manage teams and registered players.';
             const matchCenterCopy = {
                 football: ['Match Timer →', 'Goals, scorers, assists and match time.'],
@@ -629,7 +636,6 @@
             }[sport];
             document.getElementById('quickMatchActionTitle').textContent = matchCenterCopy[0];
             document.getElementById('quickMatchActionDescription').textContent = matchCenterCopy[1];
-            if (sport !== 'football' && sport !== 'cricket' && !document.getElementById('tab-stats').classList.contains('hidden')) window.switchTab('dashboard');
             document.getElementById('dashTeamCount').textContent = (db.teams || []).length;
             const playedCount = (db.fixtures || []).filter(f => f.played).length;
             document.getElementById('dashMatchCount').textContent = `${playedCount} / ${(db.fixtures || []).length}`;
@@ -1029,6 +1035,53 @@
                 B: (db.teams || []).find(t => t.id === f.teamB)
             };
         }
+
+        function sportScorerMarkup(f, side, selectId) {
+            const team = matchTeams(f)[side];
+            const players = team?.players || [];
+            const state = f.sportState || (f.sportState = {});
+            state.activePlayer ||= {};
+            const saved = state.activePlayer[side] || players[0]?.id || '';
+            if (!players.length) return `<div class="text-[10px] text-slate-500">No player roster · stats count for ${team?.name || 'team'}</div>`;
+            return `<label class="block text-left text-[10px] text-slate-400">Scoring player<select id="${selectId}" onchange="setSportScorer('${side}',this.value)" class="${fieldClass} mt-1">${players.map(p=>`<option value="${p.id}" ${p.id===saved?'selected':''}>${p.name}</option>`).join('')}</select></label>`;
+        }
+        function sportStatFor(f, side, playerId, metric, amount=1) {
+            const state = f.sportState || (f.sportState = {});
+            state.playerStats ||= {};
+            const team = matchTeams(f)[side];
+            const player = (team?.players || []).find(p=>p.id===playerId);
+            const key = `${team?.id || side}:${player?.id || 'team'}`;
+            const row = state.playerStats[key] ||= {key,name:player?.name || team?.name || `Team ${side}`,teamName:team?.name || `Team ${side}`,teamId:team?.id || side};
+            row[metric] = (row[metric] || 0) + amount;
+            return row;
+        }
+        function sportTeamStat(f, side, metric) {
+            const team = matchTeams(f)[side];
+            const players = team?.players || [];
+            if (players.length) players.forEach(p=>sportStatFor(f,side,p.id,metric));
+            else sportStatFor(f,side,'',metric);
+        }
+        window.setSportScorer = async (side, playerId) => {
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return;
+            f.sportState ||= {}; f.sportState.activePlayer ||= {}; f.sportState.activePlayer[side]=playerId;
+            await saveLiveSportMatch(f);
+        };
+        function renderSportStatsMarkup(f, metrics) {
+            const rows=Object.values(f.sportState?.playerStats || {});
+            return metrics.map(([key,label])=>{
+                const ranked=rows.filter(p=>(p[key]||0)>0).sort((a,b)=>(b[key]||0)-(a[key]||0));
+                return `<div class="mb-2"><div class="mb-1 text-[10px] font-semibold uppercase text-slate-500">${label}</div>${ranked.length?ranked.map(p=>`<div class="flex items-center justify-between gap-2 py-1 text-xs"><span class="truncate text-slate-300">${p.name} <span class="text-slate-600">· ${p.teamName}</span></span><span class="font-black text-white">${p[key]}</span></div>`).join(''):'<div class="text-[10px] text-slate-600">No stats recorded</div>'}</div>`;
+            }).join('');
+        }
+        function aggregateSportStats() {
+            const aggregate=new Map();
+            (db.fixtures||[]).forEach(f=>Object.values(f.sportState?.playerStats||{}).forEach(p=>{
+                const row=aggregate.get(p.key)||{...p};
+                Object.keys(p).forEach(k=>{if(!['key','name','teamName','teamId'].includes(k))row[k]=(row[k]||0)+(p[k]||0);});
+                aggregate.set(p.key,row);
+            }));
+            return [...aggregate.values()];
+        }
         function sideName(side) {
             const teams = matchTeams(db.fixtures.find(x => x.id === currentActiveMatchId) || {});
             return teams[side]?.name || `Team ${side}`;
@@ -1053,8 +1106,8 @@
                 const needed = Math.floor((parseInt(db.tournament?.sportRules?.bestOf) || 3) / 2) + 1;
                 const winner = state.complete ? (state.games[0] > state.games[1] ? sideName('A') : sideName('B')) : '';
                 panel.innerHTML = `<div class="text-center text-sm text-slate-300">Games ${state.games[0]}–${state.games[1]} · Game to 21 (win by 2, cap 30) · First to ${needed} games</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
-                    <div class="grid grid-cols-2 gap-3"><button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('A')" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('A')}</button><button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('B')" class="rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('B')}</button></div>
-                    <div class="text-center text-xs text-slate-400">Current game points: ${state.points[0]}–${state.points[1]}${winner ? ` · Match won by ${winner}` : ''}</div>`;
+                    <div class="grid grid-cols-2 gap-3"><div>${sportScorerMarkup(f,'A','badmintonPlayerA')}<button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('A')" class="mt-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('A')}</button></div><div>${sportScorerMarkup(f,'B','badmintonPlayerB')}<button ${state.complete?'disabled':''} onclick="scoreBadmintonPoint('B')" class="mt-2 w-full rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">+1 point for ${sideName('B')}</button></div></div>
+                    <div class="text-center text-xs text-slate-400">Current game points: ${state.points[0]}–${state.points[1]}${winner ? ` · Match won by ${winner}` : ''}</div><div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats · points</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Rally points'],['gamesWon','Games won'],['matchesWon','Matches won']])}</div></div>`;
             } else if (sport === 'tennis') {
                 state.sets ||= [0,0]; state.games ||= [0,0]; state.points ||= [0,0]; state.tiebreak ||= [0,0]; state.inTiebreak ||= false; state.server ||= 'A'; state.complete ||= false;
                 f.scoreA = state.sets[0]; f.scoreB = state.sets[1]; setLiveScore(f);
@@ -1062,14 +1115,15 @@
                 const points = state.inTiebreak ? `${state.tiebreak[0]}–${state.tiebreak[1]} (tiebreak)` : `${pointLabel(state.points[0],state.points[1])}–${pointLabel(state.points[1],state.points[0])}`;
                 const winner = state.complete ? (state.sets[0] > state.sets[1] ? sideName('A') : sideName('B')) : '';
                 panel.innerHTML = `<div class="text-center text-sm text-slate-300">Sets ${state.sets[0]}–${state.sets[1]} · Games ${state.games[0]}–${state.games[1]} · Points ${points}</div><div class="text-center text-xs text-slate-500">Serving: ${sideName(state.server)}</div>
-                    <div class="grid grid-cols-2 gap-3"><button ${state.complete?'disabled':''} onclick="scoreTennisPoint('A')" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('A')}</button><button ${state.complete?'disabled':''} onclick="scoreTennisPoint('B')" class="rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('B')}</button></div><div class="text-center text-xs text-slate-400">${winner ? `Match won by ${winner}` : 'Best of ' + (parseInt(db.tournament?.sportRules?.bestOf) || 3) + ' sets'}</div>`;
+                    <div class="grid grid-cols-2 gap-3"><div>${sportScorerMarkup(f,'A','tennisPlayerA')}<button ${state.complete?'disabled':''} onclick="scoreTennisPoint('A')" class="mt-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('A')}</button></div><div>${sportScorerMarkup(f,'B','tennisPlayerB')}<button ${state.complete?'disabled':''} onclick="scoreTennisPoint('B')" class="mt-2 w-full rounded-xl bg-blue-700 hover:bg-blue-600 disabled:opacity-40 px-4 py-3 font-bold">Point for ${sideName('B')}</button></div></div><div class="text-center text-xs text-slate-400">${winner ? `Match won by ${winner}` : 'Best of ' + (parseInt(db.tournament?.sportRules?.bestOf) || 3) + ' sets'}</div><div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats · points</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Rally points'],['gamesWon','Games won'],['setsWon','Sets won'],['matchesWon','Matches won']])}</div></div>`;
             } else if (sport === 'basketball') {
                 state.quarter ||= 1; state.fouls ||= [0,0]; state.complete ||= false;
                 setLiveScore(f);
                 const periods = parseInt(db.tournament?.sportRules?.periodCount) || 4;
                 const periodName = periods === 2 ? 'Half' : 'Quarter';
                 panel.innerHTML = `<div class="text-center text-sm text-slate-300">${state.complete ? 'Game complete' : `${periodName} ${state.quarter} of ${periods}`} · Team fouls ${state.fouls[0]}–${state.fouls[1]}</div>
-                    <div class="grid grid-cols-2 gap-3">${['A','B'].map((side,i)=>`<div class="rounded-xl bg-slate-950 p-3 text-center"><div class="font-bold mb-2">${sideName(side)}</div><div class="grid grid-cols-3 gap-2"><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',1)" class="rounded-lg bg-slate-800 py-2">+1</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',2)" class="rounded-lg bg-slate-800 py-2">+2</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',3)" class="rounded-lg bg-slate-800 py-2">+3</button></div><button ${state.complete?'disabled':''} onclick="addBasketballFoul('${side}')" class="mt-2 text-xs text-amber-300">+ Team foul</button></div>`).join('')}</div>
+                    <div class="grid grid-cols-2 gap-3">${['A','B'].map((side,i)=>`<div class="rounded-xl bg-slate-950 p-3 text-center"><div class="font-bold mb-2">${sideName(side)}</div>${sportScorerMarkup(f,side,`basketballPlayer${side}`)}<div class="grid grid-cols-3 gap-2 mt-2"><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',1)" class="rounded-lg bg-slate-800 py-2">+1</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',2)" class="rounded-lg bg-slate-800 py-2">+2</button><button ${state.complete?'disabled':''} onclick="scoreBasketball('${side}',3)" class="rounded-lg bg-slate-800 py-2">+3</button></div><button ${state.complete?'disabled':''} onclick="addBasketballFoul('${side}')" class="mt-2 text-xs text-amber-300">+ Team foul / player foul</button></div>`).join('')}</div>
+                    <div class="border-t border-slate-800 pt-3"><h3 class="mb-2 text-xs font-bold text-white">Match player stats</h3><div class="space-y-1">${renderSportStatsMarkup(f,[['points','Points'],['onePointers','1-point shots'],['twoPointers','2-point shots'],['threePointers','3-point shots'],['personalFouls','Personal fouls']])}</div></div>
                     <div class="text-center"><button ${state.complete?'disabled':''} onclick="nextBasketballPeriod()" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 px-4 py-2 font-bold">${state.quarter < periods ? `End ${periodName.toLowerCase()} / start next` : 'End game'}</button></div>`;
             } else if (sport === 'cricket') {
                 renderCricketControls(f, state, panel);
@@ -1165,26 +1219,31 @@
         window.scoreBadmintonPoint = async side => {
             const f = db.fixtures.find(x=>x.id===currentActiveMatchId); if (!f) return;
             const s = f.sportState, idx = side==='A'?0:1; if (s.complete) return;
+            const team=matchTeams(f)[side], playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';
+            sportStatFor(f,side,playerId,'points');
             s.points[idx]++;
             const needed = Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1;
             s.server=side;
             if ((s.points[idx]>=21 && s.points[idx]-s.points[1-idx]>=2) || s.points[idx]>=30) {
-                s.games[idx]++; s.points=[0,0]; if (s.games[idx]>=needed) s.complete=true;
+                s.games[idx]++; sportTeamStat(f,side,'gamesWon'); s.points=[0,0]; if (s.games[idx]>=needed) {s.complete=true;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');}
             }
             f.scoreA=s.games[0]; f.scoreB=s.games[1]; await saveLiveSportMatch(f);
         };
         function tennisAwardSet(f, winner) {
             const s=f.sportState; if(s.inTiebreak)s.server=s.tiebreakServer==='A'?'B':'A'; s.sets[winner]++; s.games=[0,0]; s.points=[0,0]; s.tiebreak=[0,0]; s.inTiebreak=false;
-            const needed=Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1; if(s.sets[winner]>=needed)s.complete=true;
+            const side=winner===0?'A':'B';sportTeamStat(f,side,'setsWon');
+            const needed=Math.floor((parseInt(db.tournament?.sportRules?.bestOf)||3)/2)+1; if(s.sets[winner]>=needed){s.complete=true;sportTeamStat(f,side,'matchesWon');sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');}
         }
         window.scoreTennisPoint = async side => {
             const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; if(s.complete)return; const i=side==='A'?0:1;
+            const team=matchTeams(f)[side], playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';
+            sportStatFor(f,side,playerId,'points');
             if(s.inTiebreak){
                 s.tiebreak[i]++; const total=s.tiebreak[0]+s.tiebreak[1]; if(total%2===1)s.server=s.server==='A'?'B':'A';
-                if(s.tiebreak[i]>=7 && s.tiebreak[i]-s.tiebreak[1-i]>=2){s.games[i]++; tennisAwardSet(f,i);}
+                if(s.tiebreak[i]>=7 && s.tiebreak[i]-s.tiebreak[1-i]>=2){s.games[i]++;sportTeamStat(f,side,'gamesWon');tennisAwardSet(f,i);}
             } else {
                 s.points[i]++;
-                if(s.points[i]>=4 && s.points[i]-s.points[1-i]>=2){s.games[i]++;s.points=[0,0];s.server=s.server==='A'?'B':'A';
+                if(s.points[i]>=4 && s.points[i]-s.points[1-i]>=2){s.games[i]++;sportTeamStat(f,side,'gamesWon');s.points=[0,0];s.server=s.server==='A'?'B':'A';
                     if((s.games[i]>=6 && s.games[i]-s.games[1-i]>=2) || (s.games[i]===7 && s.games[1-i]===5)) tennisAwardSet(f,i);
                     else if(s.games[0]===6 && s.games[1]===6){s.inTiebreak=true;s.tiebreakServer=s.server;}
                 }
@@ -1193,14 +1252,17 @@
         };
         window.scoreBasketball = async (side, points) => {
             const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f||f.sportState.complete)return;
+            const s=f.sportState, team=matchTeams(f)[side], playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';
+            sportStatFor(f,side,playerId,'points',points);
+            sportStatFor(f,side,playerId,points===1?'onePointers':points===2?'twoPointers':'threePointers');
             f[`score${side}`]=(parseInt(f[`score${side}`])||0)+points; await saveLiveSportMatch(f);
         };
         window.addBasketballFoul = async side => {
-            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; s.fouls[side==='A'?0:1]++; await saveLiveSportMatch(f);
+            const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; s.fouls[side==='A'?0:1]++;const team=matchTeams(f)[side];const playerId=s.activePlayer?.[side]||team?.players?.[0]?.id||'';sportStatFor(f,side,playerId,'personalFouls');await saveLiveSportMatch(f);
         };
         window.nextBasketballPeriod = async () => {
             const f=db.fixtures.find(x=>x.id===currentActiveMatchId); if(!f)return; const s=f.sportState; const periods=parseInt(db.tournament?.sportRules?.periodCount)||4;
-            if(s.quarter>=periods)s.complete=true; else {s.quarter++;s.fouls=[0,0];matchTimeRemaining=(parseInt(db.tournament?.sportRules?.periodMinutes)||10)*60;updateTimerDisplay();}
+            if(s.quarter>=periods){s.complete=true;sportTeamStat(f,'A','matchesPlayed');sportTeamStat(f,'B','matchesPlayed');if((f.scoreA||0)!==(f.scoreB||0))sportTeamStat(f,(f.scoreA||0)>(f.scoreB||0)?'A':'B','matchesWon');} else {s.quarter++;s.fouls=[0,0];matchTimeRemaining=(parseInt(db.tournament?.sportRules?.periodMinutes)||10)*60;updateTimerDisplay();}
             await saveLiveSportMatch(f);
         };
         window.setCricketPlayer = (key,id) => {
@@ -1436,6 +1498,22 @@
         }
 
         function renderStats() {
+            if (['badminton','tennis','basketball'].includes(currentSport())) {
+                const sport=currentSport(), rows=aggregateSportStats();
+                const config={
+                    badminton:{title:'Badminton Player Stats',description:'Rally points, games won and match wins.',first:'Top Rally Points',firstMetric:'points',second:'Most Match Wins',secondMetric:'matchesWon'},
+                    tennis:{title:'Tennis Player Stats',description:'Rally points, games, sets and match wins.',first:'Top Point Winners',firstMetric:'points',second:'Most Match Wins',secondMetric:'matchesWon'},
+                    basketball:{title:'Basketball Player Stats',description:'Player scoring totals and personal fouls.',first:'Top Point Scorers',firstMetric:'points',second:'Most Personal Fouls',secondMetric:'personalFouls'}
+                }[sport];
+                document.querySelector('#tab-stats h2').textContent=config.title;
+                document.querySelector('#tab-stats > div:first-child p').textContent=config.description;
+                document.querySelector('#topScorersList').previousElementSibling.innerHTML=`<i class="fa-solid fa-chart-line"></i> ${config.first}`;
+                document.querySelector('#topKeepersList').previousElementSibling.innerHTML=`<i class="fa-solid fa-ranking-star"></i> ${config.second}`;
+                const renderLeaders=(metric,label,color)=>rows.filter(p=>(p[metric]||0)>0).sort((a,b)=>(b[metric]||0)-(a[metric]||0)||a.name.localeCompare(b.name)).slice(0,10).map((p,i)=>`<div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs"><div class="flex items-center gap-2"><span class="font-bold ${color} w-4">#${i+1}</span><div><div class="font-bold text-white">${p.name}</div><div class="text-[10px] text-slate-400">${p.teamName}</div></div></div><div class="${color} font-black px-2.5 py-1 rounded-lg bg-slate-800">${p[metric]} ${label}</div></div>`).join('')||`<div class="text-xs text-slate-500">No ${label.toLowerCase()} recorded yet</div>`;
+                document.getElementById('topScorersList').innerHTML=renderLeaders(config.firstMetric,sport==='basketball'?'Points':'Points','text-amber-300');
+                document.getElementById('topKeepersList').innerHTML=renderLeaders(config.secondMetric,sport==='basketball'?'Fouls':'Wins','text-emerald-300');
+                return;
+            }
             if (currentSport() === 'cricket') {
                 const runsByPlayer = new Map(), wicketsByPlayer = new Map();
                 (db.fixtures || []).forEach(f => (f.sportState?.scorecards || []).forEach(card => {
@@ -1498,6 +1576,9 @@
                     <div class="bg-emerald-500/20 text-emerald-300 font-black px-2.5 py-1 rounded-lg border border-emerald-500/30">${p.saves || 0} Saves</div>
                 </div>
             `).join('') || '<div class="text-xs text-slate-500">No saves logged yet</div>';
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(error => console.warn('App shortcut support could not start:', error)));
         }
     </script>
 </body>

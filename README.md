@@ -13,14 +13,18 @@ A single-page, Firebase-backed tournament manager with separate modes for footba
 ## Sport modes
 
 - **Football:** 2v2 to 7v7, match timer, goals, scorer and optional assist.
-- **Badminton:** singles or doubles, best of 3 or 5 games, rally scoring to 21, win by 2 (30 point cap), and serving-side display.
-- **Tennis:** singles or doubles, best of 3 or 5 sets, advantage scoring, and a 7-point tiebreak at 6–6 (win by 2).
-- **Basketball:** 3x3 or 5x5, 2 halves or 4 quarters, adjustable period length, team fouls, and +1/+2/+3 scoring.
+- **Badminton:** singles or doubles, best of 3 or 5 games, rally scoring to 21, win by 2 (30 point cap), serving-side display, player-attributed rally points, games won, match wins, and tournament leaderboards.
+- **Tennis:** singles or doubles, best of 3 or 5 sets, advantage scoring, and a 7-point tiebreak at 6–6 (win by 2). Points, games, sets, and match wins are tracked by player.
+- **Basketball:** 3x3 or 5x5, 2 halves or 4 quarters, adjustable period length, team fouls, and +1/+2/+3 scoring. Player-attributed points by shot value and personal fouls feed match stats and tournament leaderboards.
 - **Cricket:** 5 to 11 players, configurable overs per innings (1–50), run buttons from 0 to 6, wide, no-ball, wicket, strike rotation, over tracking, next-batter selection, and a required new-bowler selection after each over. Match scorecards track batter runs, balls, boundaries, bowler overs, runs and wickets, and extras. The tournament **Stats & Awards** tab ranks top run scorers and wicket takers. In **Teams & Players**, admins can edit each roster; those names appear in the live scoring controls. Add at least two players to each team to score.
 
 ## GitHub Pages deployment
 
 This is a static site. The repository is configured to publish `index.html` from the root of the `main` branch. GitHub Pages rebuilds the site after changes are committed to `main`.
+
+## Add PitchMaster to a phone home screen
+
+The site includes a web app manifest, app icons, and a service worker. On Android, open the site in Chrome and use **Install app** or **Add to Home screen** from the browser menu. On iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**. Launching the saved icon opens PitchMaster in a standalone app-style window. Live Firebase scoring still needs an internet connection.
 
 ## Firebase setup
 
